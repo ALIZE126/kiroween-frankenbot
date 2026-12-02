@@ -118,7 +118,9 @@ def _make_planner_factory(s, src, instruction, scenario, wait_for_instruction, w
     if s["orchestrator"] == "llm":
         # a plan is a long answer: unless the user set a timeout, allow more than the 30 s default
         timeout = 60.0 if src["llm_timeout"] == "default" else s["llm_timeout"]
-        client = ChatClient(s["llm_url"], s["llm_model"], s["llm_api_key"], timeout)
+        client = ChatClient(s["llm_url"], s["llm_model"], s["llm_api_key"], timeout,
+                            provider=s["llm_provider"], region=s["llm_region"],
+                            aws_profile=s["llm_aws_profile"], max_tokens=s["llm_max_tokens"])
         print(f"[planner] LLM: {client.describe()} (key from {src['llm_api_key']})")
     else:
         client = None
@@ -139,8 +141,7 @@ def _make_planner_factory(s, src, instruction, scenario, wait_for_instruction, w
                                        s["planner_image_height"])
                     print(f"[planner] vision ON: {camera.describe()} (plan + escalation requests)")
                 except VisionError as e:
-                    # explicit: the run continues, but it is not a vision run and says so
-                    print(f"[planner] vision REQUESTED BUT UNAVAILABLE: {e}")
+                    raise ValueError(f"VLM camera unavailable: {e}") from None
         want = getattr(scenario, "perception_mode", "oracle")
         if scenario is not None and want != s["perception_mode"]:
             print(f"[planner] note: scenario {scenario.name} is meant for perception_mode={want}; running with "

@@ -183,6 +183,13 @@ class LLMPlanner:
         self._results: Dict[int, PlannerResult] = {}
         self._next = 0
         self.inflight: Dict[int, dict] = {}
+        self._closed = threading.Event()
+
+    def close(self):
+        """Invalidate this planner; an in-flight call may return but may not retry."""
+        self._closed.set()
+        with self._lock:
+            self._results.clear()
 
     # ---- async API
     def submit(self, kind: str, payload: dict, facts: SymbolicFacts, known_ids: List[str],
@@ -191,6 +198,8 @@ class LLMPlanner:
         `extras`: copies the answer is checked against (task spec, visual bindings, push geometry);
         never sent to the model."""
         with self._lock:
+            if self._closed.is_set():
+                raise LLMError("planner has been closed")
             self._next += 1
             rid = self._next
             self.inflight[rid] = {"kind": kind, "t0": time.time(), "images": len(frames or [])}
@@ -223,6 +232,8 @@ class LLMPlanner:
                       "accepted": None, "error": extras.get("vision_error")}
         try:
             for attempt in range(1, self.MAX_REPAIRS + 2):
+                if self._closed.is_set():
+                    break
                 res.attempts = attempt
                 try:
                     reply = self.client.chat(messages)
@@ -232,6 +243,8 @@ class LLMPlanner:
                         res.vision["accepted"] = False
                         res.vision["error"] = f"endpoint rejected the request with images: {e}"
                     raise
+                if self._closed.is_set():
+                    break
                 if frames:
                     res.vision["accepted"] = True
                 res.raw = reply.text[:4000]
@@ -264,7 +277,8 @@ class LLMPlanner:
         res.latency_s = round(time.time() - t0, 2)
         with self._lock:
             self.inflight.pop(rid, None)
-            self._results[rid] = res
+            if not self._closed.is_set():
+                self._results[rid] = res
 
     def _interpret(self, kind, obj, res: PlannerResult, facts, known_ids, existing_ids, frame_ids=(), extras=None):
         from frankenbot.agent import task_spec as ts

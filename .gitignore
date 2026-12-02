@@ -6,6 +6,7 @@ __pycache__/
 build/
 dist/
 config/agent_config.ini
+config/services.ini
 .env
 .env.*
 !.env.example

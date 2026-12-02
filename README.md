@@ -1,81 +1,100 @@
 # Frankenbot
 
-**A robot you can watch think — hierarchical agents, MuJoCo physics, and live decision evidence.**
+**Watch a robot see, plan, and act.** A live VLM, hierarchical robot agents, MuJoCo physics, and traceable decision evidence in a dark mission-control interface. Prepared for the Frankenstein category of Kiroween 2026.
 
-Frankenbot combines a high-level task planner, a skill-level recovery agent, a simulated laboratory, and an inspectable browser interface. It is being prepared for the **Frankenstein** category of Kiroween 2026.
+## Start the live VLM demo
 
-## Run in three steps
-
-Use Python **3.11 or newer**. On this development Mac, `python3.12` is available; the system `python3` may be too old.
+Python 3.11+ is required. This Mac has `python3.12`; its system Python may be too old.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
-frankenbot demo
+cp config/services.example.ini config/services.ini
 ```
 
-On Windows, use `py -3.12 -m venv .venv` and `.venv\Scripts\activate` before the same install and run commands.
-
-Open the URL printed in the terminal (normally **http://127.0.0.1:8765/**). The browser shows the live 3D laboratory, decision layers, execution status, and independently verified task progress. The server tries the next nine ports if the requested one is busy. The default run uses **deterministic rules, no API key, and no model calls**. This is a simulation, not a prerecorded animation. The final state stays visible until Ctrl+C. Restart the command to replay.
+Edit **config/services.ini**: select `[services] active`, set the model and endpoint, and provide a key through the profile's named environment variable or its local `api_key` field. The local file is ignored by Git and excluded from distribution archives. **Never add keys to services.example.ini.**
 
 ```bash
-frankenbot demo --no-browser --speed 2
-frankenbot verify --out artifacts/result.json
+frankenbot demo --config config/services.ini
+# Or choose a named profile without editing the active field:
+frankenbot demo --config config/services.ini --service siliconflow
+frankenbot demo --config config/services.ini --service openai
+frankenbot demo --config config/services.ini --service bedrock
 ```
 
-`verify` runs real physics without a display or renderer, writes measured results, and exits with code 0 only if the scenario goal is actually met. A failed or timed-out task exits with code 1. Both commands work outside the checkout after installation. `--max-seconds` limits simulated time; `demo --exit-on-complete` closes after one run.
+On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\activate`. This Mac is already configured: double-click `run_demo.command`. No Tk or native MuJoCo viewer is required.
 
-On this Mac, double-click **run_demo.command** after setup for the same browser demo. No Tk or native MuJoCo viewer is required. Browser rendering needs an available OpenGL context; on a displayless Linux host, use `frankenbot verify`, or configure MuJoCo's EGL/OSMesa backend for `demo`.
+The URL printed in the terminal normally starts at **http://127.0.0.1:8765/**. The demo waits in **Ready** until you click **Start mission**. It uses **real model requests with camera images by default**. Pause/resume freezes or resumes physics; reset creates a fresh run and returns to Ready. A failed VLM request is shown and does not silently become a rule-based demonstration. Camera initialization or image capture failure stops visual planning rather than sending an unlabelled text-only request.
 
-## What is stitched together
+## The judge demonstration
 
-- **High-level TaskAgent:** plans and validates a queue of subtasks, applies dependencies, handles escalations and checks whether the task is finished.
-- **Skill-level agent:** navigates, grasps, lifts, deposits, scans, and reports explicit failures and bounded local recoveries.
-- **MuJoCo laboratory:** the contributor's laboratory layout, CC0 furniture assets, movable crates, colored balls, and controlled disturbance scenarios.
-- **Decision visualization:** a rendered frame and immutable telemetry from the same simulation, showing which layer is active, what happened, and whether the observed goal was verified. `/planner` exposes the full plan, model exchange and operator-message interface.
+The default `fragile_recovery` challenge starts at the storage aisle. Once the robot has observed the green ball and begins its approach, two physical shelf pushers knock crates into its route. One crate bears a fragile marking. Local recovery reports the blocked route; the live VLM inspects actual camera frames, chooses an unmarked crate to push, and replans collection of the green ball. Red and blue remain on the floor. No scripted operator answer or pre-written model answer is used.
 
-## Optional LLM / VLM
+**Track** follows the robot and aisle, automatically cutting closer for pickup/deposit. **Close** and **Arena** are manual audience views. Audience labels identify observed objects on the rendered scene; these overlays are separate from VLM input. The evidence panel shows the exact submitted image, including an enlarged crop where present; click the image to enlarge it or use **Switch frame**. The fragile constraint, visual assessment and accepted action remain visible.
 
-The offline rule backend sorts all balls and **does not interpret arbitrary natural-language constraints**. Use an LLM for that. No cloud service is called unless `--backend llm` is selected.
+A live SiliconFlow run physically verified green in its bin, the unmarked crate moved 1.11 m, the fragile crate unmoved, and red/blue left on the floor. This validates this scene on the replacement robot; other retained research scenarios have separate assumptions.
+
+## Services
+
+The same configuration file contains separate named profiles:
+
+- **SiliconFlow:** Qwen/Qwen3-VL-32B-Instruct, the contributor's current service, using OpenAI-compatible Chat Completions.
+- **OpenAI:** a configurable image-capable model and the official Chat Completions endpoint.
+- **Amazon Bedrock:** a configurable image-capable model or inference profile, AWS region and optional SDK profile. Authentication follows the AWS SDK credential chain, including configured environment/SSO/role credentials.
+- **Custom:** another OpenAI-compatible vision endpoint, including local services.
+
+Credentials are isolated by profile: selecting SiliconFlow does not pick up OPENAI_API_KEY. See the comments in `config/services.example.ini` for the exact fields. Amazon model access and region availability must match your account. OpenAI and Amazon transports are covered by protocol tests; live acceptance in this workspace was performed against SiliconFlow.
+
+Protocol references: [OpenAI image inputs](https://developers.openai.com/api/docs/guides/images-vision?api-mode=chat), [AWS Bedrock Converse](https://docs.aws.amazon.com/boto3/latest/reference/services/bedrock-runtime/client/converse.html).
+
+## Recording interface
+
+The new dark laboratory UI combines a large live simulation, exact input-camera frames, model responses and validation, four execution layers, a recent event timeline and physical bin counts. Input images are addressed by frame ID, so a response cannot accidentally display a newer image as its own input. Model output is rendered as plain text. The header shows the configured provider and model; real call count and response latency remain visible.
+
+1. Start the application and frame the browser before clicking **Start mission**.
+2. Record the input image, actual VLM response, skill execution and independent physical result.
+3. **Focus view** hides operator controls for a cleaner recording.
+4. Pause or reset for another take; reset never starts a new inference by itself.
 
 ```bash
-cp config/agent_config.example.ini config/agent_config.ini
-# Set your endpoint and model in this ignored local file.
-# Supply the API key using AGENT_LLM_API_KEY (or the ignored INI).
-frankenbot demo --backend llm --config config/agent_config.ini \
-  --instruction "Collect the green ball first, then the red one. Leave blue alone." \
+frankenbot demo --no-browser --port 8879
+frankenbot demo --speed 2
+```
+
+Speeds other than 1× are labelled in the scene. The default challenge uses `ideal-local`: simulation-assisted visibility, observed object poses and memory, together with actual VLM images for marking assessment. This is not image-only localization. `--scenario plain` selects ordinary sorting and its `oracle` perception baseline.
+
+## Instructions and independent evaluation
+
+For a custom task, explicitly state its independent physical targets:
+
+```bash
+frankenbot demo --config config/services.ini --scenario plain \
+  --instruction "Collect green first, then red. Leave blue alone." \
   --targets green,red --leave blue --order green,red
 ```
 
-Custom instructions require explicit `--targets` so physical evaluation stays independent of the model. `--leave` lists colors that must remain on the floor; `--order` states a delivery sequence. The launch-time benchmark stays fixed even if operator messages update the agent task. Results include these evaluation criteria.
+The launch-time benchmark remains fixed if an operator message changes the agent's instruction. Results disclose the configured targets, untouched colors and delivery order. A successful benchmark requires actual released balls inside the corresponding physical bins; a held ball above a bin does not count.
 
-For a model that supports images:
+## Engineering verification
 
-```bash
-frankenbot demo --backend llm --vision --config config/agent_config.ini
-```
-
-A model sees rendered camera input only when `--vision` is enabled. Its actual input images are shown separately from the live scene; model-generated markup is displayed as plain text. The default `oracle` perception uses simulator state. `--perception-mode ideal-local` is a camera visibility and memory experiment assisted by the simulator, **not RGB-D localization**. Model-backed behavior remains dependent on the selected endpoint and has not been validated against a live provider in this extraction.
-
-The scene and recovery catalogue can be inspected in `src/frankenbot/experiments/scenarios.py`. Many advanced scenarios require an LLM/VLM and the original research robot's dynamics; they are included as research material, not certified demonstrations of the replacement robot. The validated default is `plain`.
-
-## Development and tests
+The separate `verify` command defaults to deterministic rules so installation and physics tests need no network. This explicit engineering path is not the recording demo.
 
 ```bash
+frankenbot verify --out artifacts/result.json
 python -m pip install -e ".[dev]"
 python -m pytest
 python -m build
 ```
 
-Source lives in `src/frankenbot`: `agent/` contains extracted decision logic, `simulation/` contains the contributor's laboratory and dashboards, `navigation/` and `manipulation/` contain the compatible simulator adapters. `runtime.py` owns physics, rendering and published snapshots; `cli.py` supplies the standalone entry point. Assets are bundled in the wheel.
+`verify` works outside the checkout after installation. It returns 0 only when the task completed before the time limit and the independent physical goal is met. Failed/time-limited runs return 1. The source archive includes configuration templates, Kiro preparation, asset credits and reproduction instructions; all scene assets are bundled in the wheel. Browser rendering needs OpenGL; use `verify` without rendering on a headless machine or configure MuJoCo's EGL/OSMesa backend.
 
-## Scope, provenance and limitations
+## Provenance and limits
 
-This extraction carries **only local additions identified by the contributor as their own**, plus newly written distribution code. No file present in the historical unlicensed upstream baseline was copied. The old robot XML, wheel/arm controllers, A*, tracker, FSM, arena builder, native viewer and Git history are excluded. See `THIRD_PARTY_NOTICES.md` and the original file hashes in `docs/source-manifest.json`.
+The contributor's added lab scene, agent logic and evidence mechanisms are preserved. No file present in the historical unlicensed upstream baseline was copied. Compatible robot, controller, A*, tracker, scene assembly and distribution code were independently authored for this extraction. See `THIRD_PARTY_NOTICES.md` and `docs/source-manifest.json`.
 
-The replacement robot is deliberately simplified: **velocity-actuated planar X/Y/yaw base, a Cartesian arm, and a proximity-checked weld for grasp attachment**. It is not a faithful mecanum drivetrain, an articulated-arm benchmark, a learned grasp policy, or a real-world robot validation. Agent completion and physical success are separate signals; `verify` checks actual body positions relative to bins.
+The replacement robot uses **velocity-actuated planar X/Y/yaw motion, a Cartesian arm and proximity-checked weld grasping**. It is not a faithful mecanum drivetrain or real-world grasp benchmark. Advanced research scenarios retain their source definitions but are not all validated against the replacement robot.
 
-The `.kiro/` directory contains specifications and steering prepared by Codex. **Actual Kiro development evidence is still pending.** These files do not imply Kiro built the extraction. Pre-existing work, the actual development dates and Kiro contributions must be disclosed accurately before submission. See `docs/KIRO_USAGE.md` and `docs/SUBMISSION.md`.
+The `.kiro/` specifications were prepared with Codex. Actual Kiro contributions and original development dates must still be documented before submission; creating a new repository or adding `.kiro/` is not proof of Kiro development. See `docs/KIRO_USAGE.md` and `docs/SUBMISSION.md`.
 
-Code: MIT. Included Poly Haven visual assets: CC0, with their individual credits retained.
+Code: MIT. Poly Haven visual assets: CC0, with individual credits retained.

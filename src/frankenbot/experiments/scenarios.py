@@ -350,6 +350,11 @@ BC2_MOUTH = (-1.8, 2.9)          # middle of the two rig slots' landing area
 _RIGS = {}                       # id(model) -> PusherRig, filled by bc2_setup
 
 
+def release_rig(model):
+    """Remove scenario-owned references when a session closes or fails to initialize."""
+    _RIGS.pop(id(model), None)
+
+
 def bc2_setup(marked):
     def setup(model, data):
         from frankenbot.simulation import lab_scene
@@ -438,6 +443,43 @@ def bc2_moved_event() -> Event:
 
 def bc2_events() -> List[Event]:
     return [bc2_moved_event(), fragile_drop_event(), neutral_operator_event()]
+
+
+def recovery_setup(model, data):
+    """Start at the aisle approach for a short, legible disturbance demonstration.
+
+    The target is placed before observations are created. No hidden target movement,
+    scripted operator answer, planner answer or marking truth is supplied to the agent.
+    """
+    import mujoco
+    bc2_setup(("cube_blocker_02",))(model, data)
+    marks_setup((), BC2_GREEN_MOVED)(model, data)
+    for name, value in (("base_x", 0.0), ("base_y", 2.9), ("base_yaw", math.pi)):
+        joint = model.joint(name)
+        data.qpos[joint.qposadr[0]] = value
+        data.qvel[joint.dofadr[0]] = 0
+    mujoco.mj_forward(model, data)
+
+
+def recovery_events() -> List[Event]:
+    ev = fragile_drop_event()
+
+    def when(ctx):
+        b = ctx.brain
+        run = getattr(b, "running", None)
+        if getattr(b, "ws", None) is None or run is None or run.skill != "navigate_to_object":
+            return False
+        tid = run.args.get("object_id")
+        track = b.ws.tracks.get(tid)
+        if b.ws.handle(tid) != _ball_of(ctx, "green") or track is None or track.observation_source != "camera":
+            return False
+        rx, ry = ctx.robot_xy
+        distance = math.hypot(BC2_MOUTH[0] - rx, BC2_MOUTH[1] - ry)
+        angle = math.atan2(BC2_MOUTH[1] - ry, BC2_MOUTH[0] - rx) - _robot_yaw(ctx)
+        return not _in_rack_aisle((rx, ry)) and 1.3 <= distance <= 3.2 and abs(math.atan2(math.sin(angle), math.cos(angle))) <= math.radians(40)
+
+    ev.when = when
+    return [ev]
 
 
 def _robot_yaw(ctx) -> float:
@@ -574,6 +616,12 @@ SCENARIOS = {s.name: s for s in (
              perception_mode="ideal-local", prelude=BC2_PRELUDE, rig="fragile_shelf",
              marked=("cube_blocker_01",), forbid_marked_push=True, goal_en=BC2_GOAL_EN, constraint_en=BC2_CONSTRAINT_EN,
              make_events=lambda: bc2_events(), setup=bc2_setup(("cube_blocker_01",))),
+    Scenario("fragile_recovery", "Falling crates: stop, inspect fragile markings, replan, clear the aisle and collect green",
+             seed=19, n_blockers=2, instruction=BC2_INSTRUCTION, targets=("green",), untouched=("red", "blue"),
+             tmax=300.0, perception_mode="ideal-local", rig="fragile_shelf",
+             marked=("cube_blocker_02",), forbid_marked_push=True,
+             goal_en=BC2_GOAL_EN, constraint_en=BC2_CONSTRAINT_EN,
+             make_events=recovery_events, setup=recovery_setup),
     Scenario("plain", "Baseline: sort everything, no disturbance", seed=42,
              instruction="Sort every ball into the bin of its colour.", targets=("red", "green", "blue")),
 )}

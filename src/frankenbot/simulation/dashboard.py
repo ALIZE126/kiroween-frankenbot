@@ -54,21 +54,29 @@ def _payload(snapshot, last):
         "presentation": snapshot.get("presentation"),   # presentation-v1 snapshot (agent/presentation.py)
         "stale": bool(snapshot.get("stale")),
         "runtime": snapshot.get("runtime"),
+        "model_exchange": snapshot.get("model_exchange"),
+        "input_request": snapshot.get("input_request"),
+        "physical": snapshot.get("physical"),
+        "challenge": snapshot.get("challenge"),
+        "recovery_decision": snapshot.get("recovery_decision"),
     }
     return body, body
 
 
 class DashboardServer:
-    def __init__(self, snapshot_provider, port=8765, on_message=None, scene_provider=None, presentation_home=False):
+    def __init__(self, snapshot_provider, port=8765, on_message=None, scene_provider=None, presentation_home=False,
+                 on_control=None):
         """on_message(text) -> (ok: bool, info: str) receives operator text from the page (planner brain)."""
         self._provider = snapshot_provider
         self._on_message = on_message
         self._scene_provider = scene_provider
         self._presentation_home = presentation_home
+        self._on_control = on_control
         self.token = secrets.token_urlsafe(16)    # the page embeds it; a cross-site form cannot read it
         self._last_msg = 0.0
         self._last = None
         self._frames = []          # PNG bytes of the images the LLM last saw
+        self._frame_cache = {}
         self._lock = threading.Lock()
         self._port = port
         self._httpd = None
@@ -83,6 +91,10 @@ class DashboardServer:
             body, self._last = _payload(snap, self._last)
             if snap is not None and snap.get("frames") is not None:
                 self._frames = [png for _label, png in snap["frames"]]
+                for label, png in snap["frames"]:
+                    self._frame_cache[label.split(" ", 1)[0]] = png
+                while len(self._frame_cache) > 16:
+                    self._frame_cache.pop(next(iter(self._frame_cache)))
         return json.dumps(body, default=str).encode("utf-8")
 
     def _post_message(self, text):
@@ -98,6 +110,10 @@ class DashboardServer:
     def _frame(self, index):
         with self._lock:
             return self._frames[index] if 0 <= index < len(self._frames) else None
+
+    def _input_frame(self, frame_id):
+        with self._lock:
+            return self._frame_cache.get(frame_id)
 
     def start(self):
         server = self
@@ -127,7 +143,8 @@ class DashboardServer:
                 path = self.path.split("?", 1)[0]
                 if path in ("/", "/index.html"):
                     page = _PRESENTATION_PAGE if server._presentation_home else _PAGE
-                    self._send(200, "text/html; charset=utf-8", page.read_bytes())
+                    html = page.read_text(encoding="utf-8").replace("__TOKEN__", server.token)
+                    self._send(200, "text/html; charset=utf-8", html.encode("utf-8"))
                 elif path == "/scene.png":
                     png = server._scene_provider() if server._scene_provider else None
                     self._send(200 if png else 404, "image/png" if png else "text/plain", png or b"no scene available")
@@ -135,9 +152,14 @@ class DashboardServer:
                     html = _PLANNER_PAGE.read_text(encoding="utf-8").replace("__TOKEN__", server.token)
                     self._send(200, "text/html; charset=utf-8", html.encode("utf-8"))
                 elif path == "/presentation":
-                    self._send(200, "text/html; charset=utf-8", _PRESENTATION_PAGE.read_bytes())
+                    html = _PRESENTATION_PAGE.read_text(encoding="utf-8").replace("__TOKEN__", server.token)
+                    self._send(200, "text/html; charset=utf-8", html.encode("utf-8"))
                 elif path == "/state":
                     self._send(200, "application/json", server._state_json())
+                elif path.startswith("/input/") and path.endswith(".png"):
+                    import urllib.parse
+                    png = server._input_frame(urllib.parse.unquote(path[7:-4]))
+                    self._send(200 if png else 404, "image/png" if png else "text/plain", png or b"frame unavailable")
                 elif path.startswith("/frame/") and path[7:].isdigit():
                     png = server._frame(int(path[7:]))
                     if png is None:
@@ -155,7 +177,8 @@ class DashboardServer:
                 if host not in _ALLOWED_HOSTS:
                     self._send(403, "text/plain; charset=utf-8", b"forbidden")
                     return
-                if self.path.split("?", 1)[0] != "/message":
+                route = self.path.split("?", 1)[0]
+                if route not in ("/message", "/control"):
                     self._json(404, {"ok": False, "error": "not found"})
                     return
                 origin = self.headers.get("Origin")
@@ -178,9 +201,21 @@ class DashboardServer:
                     self._json(413, {"ok": False, "error": "bad length"})
                     return
                 try:
-                    text = json.loads(self.rfile.read(n)).get("text")
+                    payload = json.loads(self.rfile.read(n))
+                    text = payload.get("text")
                 except (ValueError, AttributeError):
                     self._json(400, {"ok": False, "error": "bad json"})
+                    return
+                if route == "/control":
+                    action = payload.get("action")
+                    if action not in ("start", "pause", "resume", "reset", "camera:auto", "camera:grip", "camera:arena"):
+                        self._json(400, {"ok": False, "error": "unknown control action"})
+                        return
+                    if server._on_control is None:
+                        self._json(409, {"ok": False, "error": "controls unavailable"})
+                        return
+                    ok, info = server._on_control(action)
+                    self._json(200 if ok else 409, {"ok": ok, "error": None if ok else info})
                     return
                 if not isinstance(text, str) or not text.strip() or len(text) > MAX_MESSAGE_CHARS:
                     self._json(400, {"ok": False, "error": f"text must be 1-{MAX_MESSAGE_CHARS} characters"})

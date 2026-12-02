@@ -24,15 +24,16 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     for command in ("demo", "verify"):
         part = sub.add_parser(command)
-        part.add_argument("--scenario", default="plain")
-        part.add_argument("--backend", choices=("rule", "rule-push", "llm"), default="rule")
+        part.add_argument("--scenario", default="fragile_recovery" if command == "demo" else "plain")
+        part.add_argument("--backend", choices=("rule", "rule-push", "llm"), default=None)
         part.add_argument("--config", help="INI file; credentials are never CLI arguments")
         part.add_argument("--instruction")
         part.add_argument("--targets", help="comma-separated colors to verify independently")
         part.add_argument("--leave", help="comma-separated colors that must stay on the floor")
         part.add_argument("--order", help="comma-separated delivery order, a subset of --targets")
-        part.add_argument("--vision", action="store_true")
-        part.add_argument("--perception-mode", choices=("oracle", "ideal-local"), default="oracle")
+        part.add_argument("--vision", action=argparse.BooleanOptionalAction, default=None)
+        part.add_argument("--service", help="named profile in services.ini")
+        part.add_argument("--perception-mode", choices=("oracle", "ideal-local"), default=None)
         part.add_argument("--max-seconds", type=positive, default=240, help="simulation-time limit")
         part.add_argument("--log-dir", default="logs")
         part.add_argument("--out", default="artifacts/result.json")
@@ -42,9 +43,17 @@ def main(argv=None):
             part.add_argument("--no-browser", action="store_true")
             part.add_argument("--exit-on-complete", action="store_true")
     args = parser.parse_args(argv)
+    args.backend = args.backend or ("llm" if args.command == "demo" else "rule")
+    args.vision = args.vision if args.vision is not None else args.backend == "llm"
+    if args.command == "demo" and args.backend == "llm" and args.config is None:
+        from .agent.config import SERVICES_CONFIG_PATH
+        if not SERVICES_CONFIG_PATH.is_file():
+            parser.error("copy config/services.example.ini to config/services.ini and configure a VLM service, or pass --config")
+        args.config = str(SERVICES_CONFIG_PATH)
     from .experiments.scenarios import SCENARIOS
     if args.scenario not in SCENARIOS:
         parser.error("unknown scenario; choose from " + ", ".join(sorted(SCENARIOS)))
+    args.perception_mode = args.perception_mode or SCENARIOS[args.scenario].perception_mode
     if args.vision and args.backend != "llm":
         parser.error("--vision requires --backend llm")
     if args.instruction and args.targets is None:
@@ -54,63 +63,95 @@ def main(argv=None):
 
     from .runtime import SimulationSession
     from .simulation.dashboard import DashboardServer
-    server = None
-    messages = queue.Queue()
-    result = None
+    from .mission_control import MissionControl
     colors = lambda value: None if value is None else tuple(c.strip() for c in value.split(",") if c.strip())
+    settings = dict(scenario=args.scenario, backend=args.backend, config=args.config, service=args.service,
+                    log_dir=args.log_dir, render=args.command == "demo", vision=args.vision,
+                    perception_mode=args.perception_mode, instruction=args.instruction,
+                    targets=colors(args.targets), leave=colors(args.leave), order=colors(args.order),
+                    playback_speed=args.speed if args.command == "demo" else 1.0)
+    server, result = None, None
     try:
-        with SimulationSession(scenario=args.scenario, backend=args.backend, config=args.config,
-                               log_dir=args.log_dir, render=args.command == "demo", vision=args.vision,
-                               perception_mode=args.perception_mode, instruction=args.instruction,
-                               targets=colors(args.targets), leave=colors(args.leave), order=colors(args.order)) as session:
-            if args.command == "demo":
+        if args.command == "verify":
+            with SimulationSession(**settings) as session:
+                initial = float(session.data.time)
+                while not session.complete and session.data.time - initial < args.max_seconds:
+                    session.step()
+                    if args.backend == "llm" and getattr(session.brain, "_req", None) is not None:
+                        time.sleep(float(session.model.opt.timestep))
+                result = finish(session, args)
+        else:
+            with MissionControl(**settings) as control:
+                messages = queue.Queue(maxsize=10)
                 def on_message(text):
-                    if session.complete or session.stop_reason:
-                        return False, "this run has ended; restart the demo for another mission"
-                    if session.backend != "llm":
-                        return False, "natural-language messages require --backend llm"
-                    messages.put(text)
-                    return True, "queued for the simulation thread"
-                server = DashboardServer(session.snapshot, port=args.port, on_message=on_message,
-                                         scene_provider=lambda: session.scene_png, presentation_home=True)
+                    s = control.session
+                    if not s.started or s.complete or s.stop_reason:
+                        return False, "start a mission before sending a message"
+                    if s.backend != "llm":
+                        return False, "natural-language messages require the VLM backend"
+                    try:
+                        messages.put_nowait(text)
+                    except queue.Full:
+                        return False, "please wait for the previous message"
+                    return True, "queued"
+                server = DashboardServer(control.snapshot, port=args.port, on_message=on_message,
+                                         scene_provider=lambda: control.session.scene_png,
+                                         presentation_home=True, on_control=control.submit)
                 url = server.start()
-                print(f"[Frankenbot] {url}\n[Frankenbot] Operator / full plan: {url}planner", flush=True)
-                print(f"[Frankenbot] Backend: {args.backend}; perception: {args.perception_mode}; speed: {args.speed:g}x", flush=True)
+                print(f"[Frankenbot] {url} — ready; click Start mission", flush=True)
                 if not args.no_browser:
                     webbrowser.open(url)
-            wall_start, sim_start = time.monotonic(), float(session.data.time)
-            while not session.complete and session.data.time - sim_start < args.max_seconds:
-                while not messages.empty():
-                    session.brain.say(messages.get_nowait())
-                session.step()
-                if args.command == "demo":
-                    ahead = (session.data.time - sim_start) / args.speed - (time.monotonic() - wall_start)
-                    if ahead > 0:
-                        time.sleep(min(ahead, .02))
-                elif args.backend == "llm" and getattr(session.brain, "_req", None) is not None:
-                    time.sleep(float(session.model.opt.timestep))
-            # Let released objects settle, checking physics independently.
-            session.stop_reason = "complete" if session.complete else "time_limit"
-            import mujoco
-            for _ in range(500):
-                mujoco.mj_step(session.model, session.data)
-                session.brain.ctx.monitor.step()
-            session.publish()
-            result = session.result()
-            path = Path(args.out)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
-            print(f"[Frankenbot] goal_met={result['goal_met']} in_bin={result['n_correct']}/{result['n_balls']}; result={path.resolve()}", flush=True)
-            if server is not None and not args.exit_on_complete:
-                print("[Frankenbot] Final state retained. Ctrl+C to stop; rerun the command for another mission.", flush=True)
+                generation, wall_start, sim_start, was_paused = -1, None, None, False
                 while True:
-                    time.sleep(.5)
+                    control.tick()
+                    session = control.session
+                    if generation != control.generation:
+                        generation = control.generation
+                        wall_start, sim_start, result = None, None, None
+                        while not messages.empty():
+                            messages.get_nowait()
+                    while not messages.empty():
+                        session.brain.say(messages.get_nowait())
+                    if session.started and wall_start is None:
+                        wall_start, sim_start = time.monotonic(), float(session.data.time)
+                    if was_paused and not session.paused and wall_start is not None:
+                        wall_start = time.monotonic() - (session.data.time - sim_start) / args.speed
+                    was_paused = session.paused
+                    if session.started and result is None and (session.complete or session.data.time - sim_start >= args.max_seconds):
+                        result = finish(session, args)
+                        if args.exit_on_complete:
+                            break
+                    if not session.started or session.paused or result is not None:
+                        time.sleep(.02)
+                    else:
+                        ahead = (session.data.time - sim_start) / args.speed - (time.monotonic() - wall_start)
+                        if ahead > 0:
+                            time.sleep(min(ahead, .02))
     except KeyboardInterrupt:
-        return (0 if result["goal_met"] and result["termination"] == "complete" else 1) if result is not None else 130
+        return 130 if result is None else (0 if succeeded(result) else 1)
     except (ValueError, OSError) as error:
         print(f"[Frankenbot] {error}", file=sys.stderr)
         return 1
     finally:
         if server is not None:
             server.stop()
-    return 0 if result and result["goal_met"] and result["termination"] == "complete" else 1
+    return 0 if result and succeeded(result) else 1
+
+
+def succeeded(result):
+    return result["goal_met"] and result["termination"] == "complete"
+
+
+def finish(session, args):
+    import mujoco
+    session.stop_reason = "complete" if session.complete else "time_limit"
+    for _ in range(500):
+        mujoco.mj_step(session.model, session.data)
+        session.brain.ctx.monitor.step()
+    session.publish()
+    result = session.result()
+    path = Path(args.out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+    print(f"[Frankenbot] goal_met={result['goal_met']} in_bin={result['n_correct']}/{result['n_balls']}; result={path.resolve()}", flush=True)
+    return result

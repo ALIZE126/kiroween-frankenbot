@@ -9,7 +9,7 @@ description = "Hierarchical robot agents, MuJoCo physics and live decision evide
 readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
-dependencies = ["mujoco==3.2.6", "numpy>=1.26,<3", "Pillow>=10,<13"]
+dependencies = ["mujoco==3.2.6", "numpy>=1.26,<3", "Pillow>=10,<13", "boto3>=1.39,<2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "build>=1,<2"]

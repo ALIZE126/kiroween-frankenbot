@@ -204,6 +204,8 @@ class TaskAgent:
         return {o.name for o in self.world.objects.values() if self.world.locate(o.name).startswith("bin_")}
 
     def close(self):
+        if hasattr(self.planner, "close"):
+            self.planner.close()
         self.skills.cancel()
         if self.camera is not None:
             self.camera.close()
@@ -439,8 +441,7 @@ class TaskAgent:
         return world, target, pc.generate(world, crates[:4], target)
 
     def _capture(self, kind: str, focus=(), state_version: Optional[int] = None):
-        """Frames for a request (simulation thread). [] when vision is off; on failure the request goes
-        out without images and the degradation is recorded and shown, never hidden."""
+        """Frames for a request. A requested visual decision requires a real camera frame."""
         if self.camera is None or kind not in ("plan", "escalation"):
             return [], None
         from frankenbot.agent.planner_vision import VisionError
@@ -449,8 +450,8 @@ class TaskAgent:
                                         self.task_version, focus=focus)
         except VisionError as e:
             self.stats["vision_errors"] += 1
-            self.vision.update(status="degraded", error=str(e))
-            self._event("fail", f"vision: no image for this {kind} request ({e}); JSON only, marked as degraded")
+            self.vision.update(status="unavailable", error=str(e))
+            self._event("fail", f"camera unavailable for {kind}: {e}")
             return [], str(e)
         if self.frames_dir:
             import os
@@ -488,6 +489,9 @@ class TaskAgent:
         # camera frame (in ideal-local it is also an observation and may create tracks), then the JSON
         # observation, facts, known ids and push candidates from the state that includes that frame.
         frames, vision_error = self._capture(kind, focus, state_version=self._state_version + 1)
+        if self.camera is not None and kind in ("plan", "escalation") and not frames:
+            self._ask_operator(f"VLM camera unavailable: {vision_error or 'no frame captured'}. Restore the camera and reset the run.")
+            return
         obs = self._observe()
         state_version = self._state_version
         payload = {"instruction": self.instruction, "observation": obs, "plan": self.plan.brief(),
