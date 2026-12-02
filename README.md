@@ -95,6 +95,6 @@ The contributor's added lab scene, agent logic and evidence mechanisms are prese
 
 The replacement robot uses **velocity-actuated planar X/Y/yaw motion, a Cartesian arm and proximity-checked weld grasping**. It is not a faithful mecanum drivetrain or real-world grasp benchmark. Advanced research scenarios retain their source definitions but are not all validated against the replacement robot.
 
-The `.kiro/` specifications were prepared with Codex. Actual Kiro contributions and original development dates must still be documented before submission; creating a new repository or adding `.kiro/` is not proof of Kiro development. See `docs/KIRO_USAGE.md` and `docs/SUBMISSION.md`.
+The project owner confirms that most of the original project's code was developed using Kiro. Codex assisted with standalone extraction, adaptation and optimization, including the `.kiro/` documents in this repository. The submission description should explain the actual Kiro workflows and development dates, distinguishing original development from extraction. See `docs/KIRO_USAGE.md` and `docs/SUBMISSION.md`.
 
 Code: MIT. Poly Haven visual assets: CC0, with individual credits retained.

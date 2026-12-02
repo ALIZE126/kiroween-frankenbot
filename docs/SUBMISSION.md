@@ -19,7 +19,7 @@ The integration joins deliberative agents, fast control, simulated physics, stru
 
 The project incorporates user-authored agent, scene and dashboard additions from an existing research working directory. It is not all newly written on extraction day. Historical upstream files were excluded; compatible simulation adapters were independently authored for this standalone distribution. Original authorship dates still need to be documented.
 
-Kiro: **pending actual development work**. Codex prepared the extraction and `.kiro/` files. Do not describe those files as evidence that Kiro implemented the project. Complete and document meaningful Kiro work in `KIRO_USAGE.md` before entering. Eligibility is not established by creating a new repository.
+Kiro: the project owner confirms that most of the original project's code was developed using Kiro. Codex assisted with standalone extraction, replacement adapters and subsequent optimizations. The extracted `.kiro/` documents were prepared with Codex and do not represent the earlier Kiro session history. Describe the actual Kiro interfaces and workflows used in `KIRO_USAGE.md`, alongside the original development dates and incorporated work.
 
 ## Demo recording outline (under three minutes)
 
@@ -27,7 +27,7 @@ Kiro: **pending actual development work**. Codex prepared the extraction and `.k
 2. 0:20–1:20: click Start mission; show the actual VLM input, real response, live lab and changing execution layers. Label the selected provider and simulator-assisted perception.
 3. 1:20–1:50: show the blocked route report, actual VLM marking assessment and chosen push; verify green in its bin and the fragile crate preserved.
 4. 1:50–2:20: inspect the actual model response and its validation alongside the physical outcome. SiliconFlow was exercised live; OpenAI/AWS protocol support should not be presented as live-tested without corresponding runs.
-5. 2:20–2:50: show actual Kiro contribution and reproduction commands once that work is completed.
+5. 2:20–2:50: explain Kiro's role in developing the original project, distinguish extraction and optimization work, and show reproduction commands.
 
 ## Remaining submission work
 

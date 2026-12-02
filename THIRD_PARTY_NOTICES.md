@@ -2,7 +2,7 @@
 
 ## User-authored additions
 
-The contributor identified the added hierarchical agents, lab scene, scenarios and dashboard in their local robotics project as their own work. The exact extracted file list and original SHA-256 hashes are in `docs/source-manifest.json`. Imports were moved into the `frankenbot` namespace. Their original development dates and Kiro usage have not been independently verified.
+The contributor identified the added hierarchical agents, lab scene, scenarios and dashboard in their local robotics project as their own work, and confirmed that most of the original project's code was developed using Kiro. The exact extracted file list and original SHA-256 hashes are in `docs/source-manifest.json`. Imports were moved into the `frankenbot` namespace. Codex assisted with standalone extraction, adaptation and optimization. Original development dates and feature-specific Kiro workflows should be documented in the submission.
 
 ## Historical upstream reference — excluded
 

@@ -1,8 +1,8 @@
-# Kiro follow-up tasks
+# Submission preparation tasks
 
-These tasks are intentionally unchecked. Codex prepared this project; do not claim Kiro completed the extraction.
+The owner confirms most original project code was developed using Kiro. Codex assisted with extraction and optimization. These unchecked tasks track remaining submission documentation, not whether Kiro development has occurred.
 
-- [ ] Open the standalone project in Kiro and review requirements against the demo.
-- [ ] Use Kiro for a meaningful implementation or test improvement and retain the actual diff.
-- [ ] Run the complete tests and physics verification after that change.
-- [ ] Record what Kiro features were used and the actual outcome in docs/KIRO_USAGE.md.
+- [ ] Describe the Kiro interfaces and features actually used in the original development.
+- [ ] Select existing development records or screenshots that illustrate that workflow.
+- [ ] Record original development dates and distinguish incorporated work from submission-period additions.
+- [ ] Add public repository, judge-accessible build and demonstration video links to the submission.
