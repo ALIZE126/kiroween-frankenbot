@@ -1,0 +1,65 @@
+<mujoco model="Frankenbot Cartesian mobile manipulator">
+  <compiler angle="radian"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <visual><global offwidth="1200" offheight="720"/><headlight active="0"/><quality shadowsize="2048"/></visual>
+  <asset>
+    <material name="floor_mat" rgba="0.74 0.76 0.79 1"/>
+    <texture name="skybox" type="skybox" builtin="gradient" width="256" height="256" rgb1="0.4 0.5 0.6" rgb2="0.9 0.9 0.9"/>
+  </asset>
+  <default>
+    <joint damping="1" armature="0.01"/>
+    <geom contype="2" conaffinity="1" friction="0.7 0.01 0.001" density="400"/>
+  </default>
+  <worldbody>
+    <light name="top" pos="0 0 8" dir="0 0 -1" directional="true"/>
+    <geom name="ground" type="plane" size="6 6 0.1" material="floor_mat" contype="1" conaffinity="3"/>
+    <camera name="overview" pos="7 -8 9" xyaxes="0.7526 0.6585 0 -0.418 0.478 0.772" fovy="52"/>
+    <body name="chassis" pos="0 0 0.12">
+      <joint name="base_x" type="slide" axis="1 0 0" damping="0"/>
+      <joint name="base_y" type="slide" axis="0 1 0" damping="0"/>
+      <joint name="base_yaw" type="hinge" axis="0 0 1" damping="0"/>
+      <geom name="base_shell" type="box" size="0.22 0.22 0.08" rgba="0.13 0.18 0.23 1" mass="12"/>
+      <geom type="box" pos="0.2 0 0.09" size="0.02 0.15 0.02" rgba="0.9 0.38 0.12 1" contype="0" conaffinity="0"/>
+      <geom type="cylinder" pos="-0.13 0 0.25" size="0.025 0.15" rgba="0.4 0.47 0.54 1" contype="0" conaffinity="0"/>
+      <camera name="chassis_fp" pos="0.24 0 0.2" xyaxes="0 -1 0 0 0 1" fovy="80"/>
+      <camera name="vlm_front" pos="0.1 0 0.8" xyaxes="0 -1 0 0.375 0 0.927" fovy="70"/>
+      <camera name="follow_cam" pos="-1.5 0 1.2" xyaxes="0 -1 0 0.55 0 0.835" fovy="65"/>
+      <!-- BINS -->
+      <body name="arm_x" pos="0 0 0.5" gravcomp="1">
+        <joint name="arm_x" type="slide" axis="1 0 0" range="-0.24 0.48"/>
+        <geom type="box" size="0.07 0.045 0.025" rgba="0.92 0.44 0.14 1" mass="0.3" contype="0" conaffinity="0"/>
+        <body name="arm_y" gravcomp="1">
+          <joint name="arm_y" type="slide" axis="0 1 0" range="-0.24 0.24"/>
+          <geom type="cylinder" size="0.022 0.12" pos="0 0 -0.12" rgba="0.55 0.65 0.7 1" mass="0.2" contype="0" conaffinity="0"/>
+          <body name="wrist" gravcomp="1">
+            <joint name="arm_z" type="slide" axis="0 0 1" range="-0.55 0.05"/>
+            <geom type="cylinder" size="0.018 0.08" pos="0 0 0.08" rgba="0.7 0.75 0.8 1" mass="0.15" contype="0" conaffinity="0"/>
+            <body name="gripper_base" quat="0 1 0 0" gravcomp="1">
+              <geom name="palm" type="box" size="0.025 0.04 0.015" pos="0 0 0.015" rgba="0.18 0.22 0.26 1" mass="0.1"/>
+              <site name="gripper_tip" pos="0 0 0.062" size="0.004" rgba="1 0.5 0 1"/>
+              <camera name="gripper_cam" pos="0.08 0 0" xyaxes="0 1 0 -1 0 0" fovy="70"/>
+              <body name="finger_left" pos="0 0.028 0" gravcomp="1">
+                <joint name="finger_left" type="slide" axis="0 1 0" range="0 0.025"/>
+                <geom name="finger_left_geom" type="box" pos="0 0 0.062" size="0.009 0.006 0.019" mass="0.015" rgba="0.85 0.85 0.88 1"/>
+              </body>
+              <body name="finger_right" pos="0 -0.028 0" gravcomp="1">
+                <joint name="finger_right" type="slide" axis="0 -1 0" range="0 0.025"/>
+                <geom name="finger_right_geom" type="box" pos="0 0 0.062" size="0.009 0.006 0.019" mass="0.015" rgba="0.85 0.85 0.88 1"/>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="drive_x" joint="base_x" kv="200" ctrlrange="-0.6 0.6" forcerange="-150 150"/>
+    <velocity name="drive_y" joint="base_y" kv="200" ctrlrange="-0.6 0.6" forcerange="-150 150"/>
+    <velocity name="drive_yaw" joint="base_yaw" kv="20" ctrlrange="-1.5 1.5" forcerange="-25 25"/>
+    <position name="arm_x_target" joint="arm_x" kp="1000" kv="30" ctrlrange="-0.24 0.48"/>
+    <position name="arm_y_target" joint="arm_y" kp="1000" kv="30" ctrlrange="-0.24 0.24"/>
+    <position name="arm_z_target" joint="arm_z" kp="1000" kv="30" ctrlrange="-0.55 0.05"/>
+    <position name="finger_left_target" joint="finger_left" kp="40" kv="2" ctrlrange="0 0.025"/>
+    <position name="finger_right_target" joint="finger_right" kp="40" kv="2" ctrlrange="0 0.025"/>
+  </actuator>
+</mujoco>

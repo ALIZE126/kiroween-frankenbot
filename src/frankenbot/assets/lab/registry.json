@@ -1,0 +1,173 @@
+{
+ "models": {
+  "steel_frame_shelves_01": {
+   "mesh": "meshes/steel_frame_shelves_01.obj",
+   "texture": "textures/steel_frame_shelves_01_diff.png",
+   "size_m": [
+    1.097,
+    0.502,
+    2.141
+   ],
+   "triangles": 4348,
+   "source": "https://polyhaven.com/a/steel_frame_shelves_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  "cardboard_box_01": {
+   "mesh": "meshes/cardboard_box_01.obj",
+   "texture": "textures/cardboard_box_01_diff.png",
+   "size_m": [
+    0.387,
+    0.516,
+    0.341
+   ],
+   "triangles": 2499,
+   "source": "https://polyhaven.com/a/cardboard_box_01",
+   "authors": [
+    "Rahul Chaudhary"
+   ],
+   "license": "CC0-1.0"
+  },
+  "plastic_crate_02": {
+   "mesh": "meshes/plastic_crate_02.obj",
+   "texture": "textures/plastic_crate_02_diff.png",
+   "size_m": [
+    0.506,
+    0.406,
+    0.254
+   ],
+   "triangles": 5840,
+   "source": "https://polyhaven.com/a/plastic_crate_02",
+   "authors": [
+    "Fabi_G"
+   ],
+   "license": "CC0-1.0"
+  },
+  "power_box_01": {
+   "mesh": "meshes/power_box_01.obj",
+   "texture": "textures/power_box_01_diff.png",
+   "size_m": [
+    0.461,
+    0.399,
+    0.503
+   ],
+   "triangles": 21272,
+   "source": "https://polyhaven.com/a/power_box_01",
+   "authors": [
+    "Rico Cilliers",
+    "Yann Kervran"
+   ],
+   "license": "CC0-1.0"
+  },
+  "metal_toolbox": {
+   "mesh": "meshes/metal_toolbox.obj",
+   "texture": "textures/metal_toolbox_diff.png",
+   "size_m": [
+    0.4,
+    0.271,
+    0.305
+   ],
+   "triangles": 14228,
+   "source": "https://polyhaven.com/a/metal_toolbox",
+   "authors": [
+    "Mateusz Sadek"
+   ],
+   "license": "CC0-1.0"
+  },
+  "metal_office_desk": {
+   "mesh": "meshes/metal_office_desk.obj",
+   "texture": "textures/metal_office_desk_diff.png",
+   "size_m": [
+    2.0,
+    0.947,
+    0.788
+   ],
+   "triangles": 6898,
+   "source": "https://polyhaven.com/a/metal_office_desk",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "license": "CC0-1.0"
+  },
+  "utility_box_02": {
+   "mesh": "meshes/utility_box_02.obj",
+   "texture": "textures/utility_box_02_diff.png",
+   "size_m": [
+    0.92,
+    0.432,
+    1.12
+   ],
+   "triangles": 6268,
+   "source": "https://polyhaven.com/a/utility_box_02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  }
+ },
+ "textures": {
+  "floor": {
+   "texture": "textures/floor_diff.png",
+   "source": "https://polyhaven.com/a/concrete_floor_03",
+   "authors": [
+    "Rob Tuytel",
+    "Matterfield"
+   ],
+   "license": "CC0-1.0",
+   "role": "floor",
+   "polyhaven_id": "concrete_floor_03",
+   "grade": {
+    "saturation": 0.3,
+    "mean": 0.64,
+    "tint": [
+     0.97,
+     1.0,
+     1.04
+    ]
+   }
+  },
+  "wall": {
+   "texture": "textures/wall_diff.png",
+   "source": "https://polyhaven.com/a/concrete_wall_001",
+   "authors": [
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0",
+   "role": "wall",
+   "polyhaven_id": "concrete_wall_001",
+   "grade": {
+    "saturation": 0.85,
+    "mean": 0.66,
+    "tint": [
+     0.99,
+     1.0,
+     1.02
+    ]
+   }
+  },
+  "metal": {
+   "texture": "textures/metal_diff.png",
+   "source": "https://polyhaven.com/a/painted_metal_shutter",
+   "authors": [
+    "Dario Barresi",
+    "Rico Cilliers",
+    "Charlotte Baglioni"
+   ],
+   "license": "CC0-1.0",
+   "role": "metal",
+   "polyhaven_id": "painted_metal_shutter",
+   "grade": {
+    "saturation": 0.9,
+    "mean": 0.58,
+    "tint": [
+     0.98,
+     1.0,
+     1.03
+    ]
+   }
+  }
+ }
+}

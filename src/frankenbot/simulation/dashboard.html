@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>mxbot agent dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0f1419; --panel:#171d25; --line:#2a3340; --text:#d7dde6; --dim:#7d8a9b;
+          --blue:#4c9aff; --green:#3ecf8e; --red:#ff6b6b; --amber:#f5b942; --violet:#a78bfa; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:14px/1.45 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:18px; align-items:center; padding:12px 18px;
+           background:var(--panel); border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; }
+  .pill { padding:2px 10px; border-radius:999px; border:1px solid var(--line); color:var(--dim); font-size:12px; }
+  .pill.live { color:var(--green); border-color:var(--green); }
+  .pill.off  { color:var(--amber); border-color:var(--amber); }
+  .bar { display:flex; height:10px; width:240px; border-radius:5px; overflow:hidden; background:#222b36; }
+  .bar i { display:block; height:100%; }
+  main { display:grid; grid-template-columns: minmax(420px, 1.1fr) minmax(380px, 1fr); gap:14px; padding:14px 18px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  section h2 { margin:0 0 10px; font-size:13px; color:var(--dim); font-weight:600; letter-spacing:.04em; }
+  .layer { border:1px dashed var(--line); border-radius:8px; padding:8px 10px; margin-bottom:6px; }
+  .layer > .lname { font-size:12px; color:var(--dim); margin-bottom:6px; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .node { padding:5px 10px; border-radius:7px; border:1px solid var(--line); background:#1d2530; color:var(--dim);
+          font-size:13px; transition: all .2s; white-space:nowrap; }
+  .node.active { color:#fff; border-color:var(--blue); background:#1c3558; box-shadow:0 0 0 2px #4c9aff44; }
+  .node.llm.active { border-color:var(--violet); background:#2e2552; box-shadow:0 0 0 2px #a78bfa55; animation:pulse 1.1s infinite; }
+  .node.done { color:var(--green); border-color:#2c6b52; }
+  .node.fail { color:#fff; border-color:var(--red); background:#4a1f26; }
+  .arrow { color:var(--dim); }
+  .down { text-align:center; color:var(--dim); font-size:12px; margin:-2px 0 4px; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 5px #a78bfa22; } }
+  .kv { display:grid; grid-template-columns: 96px 1fr; gap:3px 10px; font-size:13px; }
+  .kv div:nth-child(odd) { color:var(--dim); }
+  .tag { display:inline-block; padding:0 7px; border-radius:5px; font-size:11px; margin-right:6px; vertical-align:1px; }
+  .tag.llm { background:#2e2552; color:var(--violet); }
+  .tag.rule, .tag.executive { background:#243041; color:var(--blue); }
+  .tag.rule-fallback { background:#4a3a1a; color:var(--amber); }
+  .log { max-height:260px; overflow:auto; }
+  .item { padding:5px 0; border-bottom:1px solid #202833; font-size:13px; }
+  .item .t { color:var(--dim); font-variant-numeric: tabular-nums; margin-right:6px; }
+  .item .why { color:var(--dim); display:block; margin-left:2px; font-size:12px; }
+  .ev-fail { color:var(--red); } .ev-done { color:var(--green); } .ev-task { color:var(--amber); } .ev-start { color:var(--text); }
+  pre { margin:6px 0 0; padding:8px; background:#10151b; border:1px solid var(--line); border-radius:6px;
+        white-space:pre-wrap; word-break:break-word; font:12px/1.4 ui-monospace, Menlo, monospace; max-height:150px; overflow:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid #202833; }
+  th { color:var(--dim); font-weight:500; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .muted { color:var(--dim); }
+  #banner { padding:14px; color:var(--dim); }
+  .tag.spec { background:#1f3a2d; color:var(--green); }
+  .thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .thumbs figure { margin:0; }
+  .thumbs img { width:210px; display:block; border:1px solid var(--line); border-radius:6px; }
+  .thumbs figcaption { font-size:11px; color:var(--dim); }
+  .meta { color:var(--dim); font-size:12px; margin-left:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>mxbot · 分层 Agent 决策看板</h1>
+  <span id="live" class="pill off">等待仿真…</span>
+  <span id="state" class="pill"></span>
+  <span id="orch" class="pill"></span>
+  <span id="simt" class="pill"></span>
+  <div class="bar" id="bar" title="done / skipped / pending"></div>
+  <span id="prog" class="muted"></span>
+</header>
+
+<div id="banner" hidden></div>
+
+<main id="main">
+  <div>
+    <section>
+      <h2>架构（高亮 = 当前正在运行）</h2>
+
+      <div class="layer">
+        <div class="lname">任务指令 → L1 编排器 Orchestrator（只在决策点运行）</div>
+        <div class="row" id="l1"></div>
+        <div class="kv" style="margin-top:8px" id="l1kv"></div>
+      </div>
+      <div class="down">▼ 决策：pick_and_place(目标) / finish &nbsp;·&nbsp; ▲ 失败报告 → retry / replan / back_off / defer / skip / abort</div>
+
+      <div class="layer">
+        <div class="lname">L2 技能 Skills（每个物理步运行，自带前置条件、成功判定、超时）</div>
+        <div class="row" id="l2"></div>
+        <div class="kv" style="margin-top:8px" id="l2kv"></div>
+      </div>
+      <div class="down">▼ 调用</div>
+
+      <div class="layer">
+        <div class="lname">L3 控制器 Controllers（500 Hz，未改动）</div>
+        <div class="row" id="l3"></div>
+      </div>
+    </section>
+
+    <section style="margin-top:14px">
+      <h2>决策与运动重叠（边做边问）</h2>
+      <div class="kv" id="ovkv"></div>
+    </section>
+
+    <section style="margin-top:14px">
+      <h2>球的状态</h2>
+      <table><thead><tr><th>球</th><th>状态</th><th>位置</th><th>尝试</th><th>结果 / 最近失败</th></tr></thead>
+      <tbody id="objs"></tbody></table>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>最近一次 LLM 交互</h2>
+      <div id="ex"><span class="muted">还没有发生</span></div>
+    </section>
+
+    <section style="margin-top:14px">
+      <h2>决策日志（新 → 旧）</h2>
+      <div class="log" id="decisions"></div>
+    </section>
+
+    <section style="margin-top:14px">
+      <h2>技能事件（新 → 旧）</h2>
+      <div class="log" id="events"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const COLORS = { red:"#ff6b6b", green:"#3ecf8e", blue:"#4c9aff" };
+const DEFAULT_SKILLS = ["navigate_to", "grasp", "lift", "deposit", "home_arm"];
+const SKILL_CTRL = {
+  navigate_to: ["base", "planner"], back_off: ["base"], grasp: ["base", "arm"],
+  lift: ["arm"], deposit: ["arm"], home_arm: ["arm"],
+};
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = String(text);   // never innerHTML
+  return e;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+function kv(node, pairs) {
+  clear(node);
+  for (const [k, v] of pairs) { node.appendChild(el("div", null, k)); node.appendChild(el("div", null, v)); }
+}
+function arrow() { return el("span", "arrow", "→"); }
+
+function renderL1(a) {
+  const o = a.orchestrator_status || {};
+  const isLLM = o.name === "llm";
+  const deciding = a.mode === "DECIDING";
+  const nodes = isLLM
+    ? [["世界模型快照", false], ["提示词 + 允许动作", false], ["LLM API", true], ["校验（动作/目标）", false], ["决策", false]]
+    : [["世界模型快照", false], ["规则策略", false], ["决策", false]];
+  let active = -1;
+  if (deciding) active = isLLM ? (o.busy ? 2 : 3) : 1;
+  const box = $("l1"); clear(box);
+  nodes.forEach(([name, llm], i) => {
+    if (i) box.appendChild(arrow());
+    box.appendChild(el("span", "node" + (llm ? " llm" : "") + (i === active ? " active" : ""), name));
+  });
+  const ex = o.last_exchange;
+  const waiting = deciding ? ("等待 " + (a.decision_wait_s ?? 0).toFixed(1) + "s（机器人停止）") : "空闲";
+  kv($("l1kv"), [
+    ["后端", isLLM ? ("LLM · " + (o.model || "?")) : "规则（无外部调用）"],
+    ["状态", deciding ? ("决策中：" + (a.decision_kind === "recovery" ? "失败恢复" : "选下一个目标") + " · " + waiting) : waiting],
+    ["指令", (ex && ex.instruction) || "（无，整理全部球）"],
+  ]);
+}
+
+function renderL2(a) {
+  const task = a.task;
+  const skills = task ? task.skills : DEFAULT_SKILLS;
+  const idx = task ? task.index : -1;
+  const failing = a.mode === "DECIDING" && a.decision_kind === "recovery";
+  const box = $("l2"); clear(box);
+  skills.forEach((name, i) => {
+    if (i) box.appendChild(arrow());
+    let cls = "node";
+    if (task && i < idx) cls += " done";
+    else if (task && i === idx) cls += failing ? " fail" : (a.mode === "EXECUTING" ? " active" : "");
+    box.appendChild(el("span", cls, name));
+  });
+  const cur = a.skill ? a.skill : (failing && task ? skills[idx] + "（刚失败）" : "—");
+  kv($("l2kv"), [
+    ["当前任务", task ? ("pick_and_place(" + task.target + ")  [" + Math.min(idx + 1, skills.length) + "/" + skills.length + "]") : "无"],
+    ["当前技能", cur],
+    ["手里", a.holding || "空"],
+  ]);
+
+  const used = a.skill ? (SKILL_CTRL[a.skill] || []) : [];
+  const ctrls = [["base", "BaseController（麦克纳姆底盘）"], ["planner", "GridPlanner（A*）"], ["arm", "ArmController（4 自由度臂 + 夹爪）"]];
+  const c = $("l3"); clear(c);
+  ctrls.forEach(([k, label]) => c.appendChild(el("span", "node" + (used.includes(k) ? " active" : ""), label)));
+}
+
+function renderOverlap(a) {
+  const ov = a.overlap || {}, st = ov.stats || {}, o = a.orchestrator_status || {};
+  const bg = (o.inflight || []).map(r => (r.speculative ? "提前请求" : (r.kind === "recovery" ? "失败恢复" : "选目标")) + " " + r.age_s + "s");
+  const vis = ov.vision;
+  kv($("ovkv"), [
+    ["提前请求", ov.prefetch_enabled ? "开（任务执行时就问下一个目标）" : "关"],
+    ["后台进行中", ov.outstanding ? ("在 " + ov.outstanding.after_task + " 完成之后做什么？已问 " + ov.outstanding.age_sim_s + "s")
+                                  : (bg.length ? bg.join("，") : "无")],
+    ["累计等待", (st.wait_total_s ?? 0) + "s，最长一次 " + (st.wait_max_s ?? 0) + "s，共 " + (st.decisions ?? 0) + " 次决策"],
+    ["提前答案", "直接采用 " + (st.prefetch_hit ?? 0) + " · 等了剩余时间后采用 " + (st.prefetch_waited ?? 0) + " · 过期作废 " + (st.prefetch_stale ?? 0)],
+    ["相机画面", vis ? (vis.enabled ? "开，已发送 " + (st.images_sent ?? 0) + " 张" : "已自动关闭：" + (vis.error || "")) : (o.vision ? String(o.vision) : "关")],
+  ]);
+}
+
+function renderObjects(a) {
+  const body = $("objs"); clear(body);
+  (a.objects || []).forEach(o => {
+    const tr = el("tr");
+    const c0 = el("td"); const dot = el("span", "dot"); dot.style.background = COLORS[o.color] || "#888";
+    c0.appendChild(dot); c0.appendChild(document.createTextNode(o.name)); tr.appendChild(c0);
+    tr.appendChild(el("td", null, o.status));
+    tr.appendChild(el("td", null, o.location));
+    tr.appendChild(el("td", null, o.attempts));
+    tr.appendChild(el("td", "muted", o.outcome || o.last_failure || ""));
+    body.appendChild(tr);
+  });
+}
+
+function renderEx(a) {
+  const o = a.orchestrator_status || {};
+  const box = $("ex"); clear(box);
+  if (o.name !== "llm") { box.appendChild(el("span", "muted", "当前使用规则后端，没有 LLM 交互。")); return; }
+  const ex = o.last_exchange;
+  if (!ex) { box.appendChild(el("span", "muted", o.busy ? "第一次请求进行中…" : "还没有发生")); return; }
+  const g = el("div", "kv");
+  kv(g, [
+    ["类型", ex.kind === "recovery" ? "失败恢复" : "选下一个目标"],
+    ["候选球", (ex.candidates || []).join(", ") || "（无）"],
+    ["失败信息", ex.failure ? (ex.failure.skill + " → " + ex.failure.reason) : "—"],
+    ["耗时", ex.latency_s + " s" + (ex.speculative ? "（提前请求，机器人没有等）" : "")],
+    ["校验", ex.verdict],
+    ["最终采用", ex.final ? (ex.final.action + (ex.final.target ? "(" + ex.final.target + ")" : "") + "  [" + ex.final.source + "]") : "—"],
+  ]);
+  box.appendChild(g);
+  box.appendChild(el("div", "muted", "模型原始回复："));
+  box.appendChild(el("pre", null, ex.raw_reply || "（无回复）"));
+  const labels = a.frame_labels || [];
+  if (labels.length) {
+    box.appendChild(el("div", "muted", "模型看到的画面（" + labels.length + " 张）："));
+    const row = el("div", "thumbs");
+    labels.forEach((lab, i) => {
+      const fig = el("figure"); const img = document.createElement("img");
+      img.src = "/frame/" + i + "?v=" + encodeURIComponent(lab); img.alt = lab;
+      fig.appendChild(img); fig.appendChild(el("figcaption", null, lab)); row.appendChild(fig);
+    });
+    box.appendChild(row);
+  } else if (ex.images_dropped) {
+    box.appendChild(el("div", "muted", "模型拒绝了图像输入，已改为纯文本。"));
+  }
+  if (o.busy) box.appendChild(el("div", "muted", "新的请求进行中…"));
+}
+
+function renderDecisions(a) {
+  const box = $("decisions"); clear(box);
+  (a.decisions || []).slice().reverse().forEach(d => {
+    const it = el("div", "item");
+    it.appendChild(el("span", "t", "t=" + d.t.toFixed(1) + "s"));
+    it.appendChild(el("span", "tag " + d.source, d.source));
+    if (d.speculative) it.appendChild(el("span", "tag spec", "提前"));
+    it.appendChild(document.createTextNode(d.action + (d.target ? "(" + d.target + ")" : "")));
+    const bits = [];
+    if (d.wait_s !== undefined) bits.push("机器人等待 " + d.wait_s + "s");
+    if (d.latency_s) bits.push("模型 " + d.latency_s + "s");
+    if (d.n_images) bits.push(d.n_images + " 图");
+    if (bits.length) it.appendChild(el("span", "meta", bits.join(" · ")));
+    if (d.reason) it.appendChild(el("span", "why", d.reason));
+    box.appendChild(it);
+  });
+  if (!box.firstChild) box.appendChild(el("span", "muted", "暂无"));
+}
+
+function renderEvents(a) {
+  const box = $("events"); clear(box);
+  (a.events || []).slice().reverse().forEach(e => {
+    const it = el("div", "item ev-" + e.kind);
+    it.appendChild(el("span", "t", "t=" + e.t.toFixed(1) + "s"));
+    it.appendChild(document.createTextNode(e.text));
+    box.appendChild(it);
+  });
+  if (!box.firstChild) box.appendChild(el("span", "muted", "暂无"));
+}
+
+function renderHeader(s, a) {
+  const live = $("live");
+  live.textContent = s.live ? "实时" : "已结束 / 无实时数据";
+  live.className = "pill " + (s.live ? "live" : "off");
+  $("state").textContent = "状态：" + (s.state_name || "—");
+  $("orch").textContent = "编排器：" + ((a.orchestrator_status && a.orchestrator_status.name) || "—");
+  $("simt").textContent = "仿真时间 " + (a.sim_time ?? 0).toFixed(1) + "s";
+  const p = a.progress || { done:0, skipped:0, pending:0, active:0, total:0 };
+  const bar = $("bar"); clear(bar);
+  const total = Math.max(1, p.total);
+  [["done", "#3ecf8e"], ["active", "#4c9aff"], ["skipped", "#ff6b6b"], ["pending", "#3a4656"]].forEach(([k, c]) => {
+    const i = el("i"); i.style.width = (100 * (p[k] || 0) / total) + "%"; i.style.background = c; bar.appendChild(i);
+  });
+  $("prog").textContent = "完成 " + p.done + " · 跳过 " + p.skipped + " · 待办 " + (p.pending + p.active) + " / " + p.total;
+}
+
+function show(banner) {
+  $("banner").hidden = !banner; $("main").hidden = !!banner;
+  if (banner) $("banner").textContent = banner;
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/state", { cache: "no-store" });
+    const s = await r.json();
+    if (!s.ready) { show("还没有数据：在仿真里启动自主运行后这里会显示（--no-gui 模式会自动开始）。"); return; }
+    if (s.agent && s.agent.kind === "planner") { window.location.replace("/planner"); return; }
+    if (!s.agent) { show("当前是旧版状态机（--brain fsm），没有分层决策可显示。状态：" + (s.state_name || "—")); return; }
+    show(null);
+    renderHeader(s, s.agent); renderL1(s.agent); renderL2(s.agent); renderOverlap(s.agent);
+    renderObjects(s.agent); renderEx(s.agent); renderDecisions(s.agent); renderEvents(s.agent);
+  } catch (e) {
+    $("live").textContent = "连接中断"; $("live").className = "pill off";
+  }
+}
+tick(); setInterval(tick, 500);
+</script>
+</body>
+</html>

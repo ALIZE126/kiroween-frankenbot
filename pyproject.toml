@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kiroween-frankenbot"
+version = "0.1.0"
+description = "Hierarchical robot agents, MuJoCo physics and live decision evidence"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = ["mujoco==3.2.6", "numpy>=1.26,<3", "Pillow>=10,<13"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "build>=1,<2"]
+
+[project.scripts]
+frankenbot = "frankenbot.cli:main"
+
+[tool.setuptools]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+frankenbot = ["assets/*.xml", "assets/lab/*.json", "assets/lab/*.md", "assets/lab/meshes/*", "assets/lab/textures/*", "assets/lab/generated/*.png", "simulation/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

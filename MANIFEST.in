@@ -1,0 +1,6 @@
+include LICENSE THIRD_PARTY_NOTICES.md README.zh-CN.md run_demo.command .gitignore
+recursive-include .kiro *.md
+recursive-include config *.example.ini
+recursive-include docs *.md *.json
+recursive-include tests *.py
+global-exclude __pycache__ *.py[cod] .DS_Store

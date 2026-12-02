@@ -1,0 +1,400 @@
+{
+  "upstream": "https://github.com/murtazadroid/Autonomous-Mobile-Manipulation-Robot-in-MuJoCo",
+  "baseline": "f085137",
+  "extracted_on": "2026-12-02",
+  "note": "User identified local additions as their own. Dates of original authorship and Kiro usage are unverified. All files present in the upstream baseline were excluded.",
+  "files": [
+    {
+      "source": "agent/skill_agent.py",
+      "destination": "src/frankenbot/agent/skill_agent.py",
+      "source_sha256": "1d43d65541e336ca3032ca13252e8f8ef4bcc2a030f92c971e54e9f00b51d68f",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/config.py",
+      "destination": "src/frankenbot/agent/config.py",
+      "source_sha256": "4cda1b9568c7ad08b04ba8feb74eea77f1171564424492b65063dc8f406f90f4",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/skill_interface.py",
+      "destination": "src/frankenbot/agent/skill_interface.py",
+      "source_sha256": "24f0217d4533f0f746aee3a988a8c9552e076deeaf975198264eea1f1dffeace",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/decision_log.py",
+      "destination": "src/frankenbot/agent/decision_log.py",
+      "source_sha256": "d5408587fb2b1e65544b1d5ef3b3abbc36bdc5b99e51c14fd1c83f7acbd18c33",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/skills.py",
+      "destination": "src/frankenbot/agent/skills.py",
+      "source_sha256": "d9debed2f2c31c0af4822bf4a313c78308732ff8ce01f88f302bdd181608586c",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/vision.py",
+      "destination": "src/frankenbot/agent/vision.py",
+      "source_sha256": "02d72d6c8747b24d1074e02d35cc8022ce30e505adeb2c72d9df3fef5276def6",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/rule_baseline.py",
+      "destination": "src/frankenbot/agent/rule_baseline.py",
+      "source_sha256": "8a9023fe37cc54792e156842720b5decd4ef9e19b49a3bcd952ce77ca33f519c",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/task_planner.py",
+      "destination": "src/frankenbot/agent/task_planner.py",
+      "source_sha256": "0c9f68c804a2337b5fc3c163981f5379d53e951e89602b587a265253fff96bdb",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/planner_vision.py",
+      "destination": "src/frankenbot/agent/planner_vision.py",
+      "source_sha256": "5b33370072c90200392791449262d2a09b3fb98766f947fdcd07510301f54946",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/__init__.py",
+      "destination": "src/frankenbot/agent/__init__.py",
+      "source_sha256": "be63b46ebb25323414d8a92d38d102fd3918d0c763fb576bcc61581b8f43cd26",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/hierarchical_agent.py",
+      "destination": "src/frankenbot/agent/hierarchical_agent.py",
+      "source_sha256": "64a354606fb41375d495a92965d6730353272cd0535107e17b415c194233556b",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/factory.py",
+      "destination": "src/frankenbot/agent/factory.py",
+      "source_sha256": "6eb8539a2fdf62c01848a0b9d12143af21348602ec5880e3aa37df35804542e8",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/task_agent.py",
+      "destination": "src/frankenbot/agent/task_agent.py",
+      "source_sha256": "3994b6b02966870e2ec410d4a5bac4a97c2d218af33d17ce3bf7ea6bc6a4afe0",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/presentation.py",
+      "destination": "src/frankenbot/agent/presentation.py",
+      "source_sha256": "ebefe00bb162dba708cc5c6bdf489cb3764b8a6feb7c132e81a977d2a135a60e",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/push_candidates.py",
+      "destination": "src/frankenbot/agent/push_candidates.py",
+      "source_sha256": "968624537e25e200c78ba4004e9b3e8693f73dac1e35cef7c7892f208d599214",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/world_state.py",
+      "destination": "src/frankenbot/agent/world_state.py",
+      "source_sha256": "6be1a5e9078eddb14a425f4db79c5af294cbfc5c5cf572920e4f68cd06dc3297",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/llm_client.py",
+      "destination": "src/frankenbot/agent/llm_client.py",
+      "source_sha256": "8d79607983470df7b2b5023a01ece3bea26bc6aa80d93807c03fef5142e823c8",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/orchestrator.py",
+      "destination": "src/frankenbot/agent/orchestrator.py",
+      "source_sha256": "0135f9deb9345aa6e2544a897a3465dcbb24e3351a9ab9d8a055de232adfedb4",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/task_spec.py",
+      "destination": "src/frankenbot/agent/task_spec.py",
+      "source_sha256": "b737981962ca096ec33cf66f70b20f7e794f83632e7763346a4db1a1ad549994",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/task_plan.py",
+      "destination": "src/frankenbot/agent/task_plan.py",
+      "source_sha256": "5734600c0d9f9abd45017fded460eefc4be2d37aa1cfde38a71d8c5514d42269",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/local_perception.py",
+      "destination": "src/frankenbot/agent/local_perception.py",
+      "source_sha256": "c8a33cd833019af763da3fb5dcfe14365f1505dea4353e6444f956e2f526c073",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/perception.py",
+      "destination": "src/frankenbot/agent/perception.py",
+      "source_sha256": "3e0cbb65633b2b0afd76857608a26a6ccea68453cef42597f1fb55ab6652d676",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "agent/world_model.py",
+      "destination": "src/frankenbot/agent/world_model.py",
+      "source_sha256": "cd3da427008fd23eaf964c31ff57596df9e9de4e86f7289c5a7d0ebe32edd241",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "navigation/docking.py",
+      "destination": "src/frankenbot/navigation/docking.py",
+      "source_sha256": "10ba3c2292b3477bfdc3c14b7f0444e4b8176d40c33f6f0a2744fd0fc6cf5b44",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "navigation/reachability.py",
+      "destination": "src/frankenbot/navigation/reachability.py",
+      "source_sha256": "7bb51413fa106143bd74e781cb4abe85ee0c13ea9fbd4a6366f4ea4b3544b0e4",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "simulation/lab_scene.py",
+      "destination": "src/frankenbot/simulation/lab_scene.py",
+      "source_sha256": "3ed105b2a1c9fc3620ea9e4b9175116db742dbcdb82c6a0b34dc18be4db02ab1",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "simulation/lab_assets.py",
+      "destination": "src/frankenbot/simulation/lab_assets.py",
+      "source_sha256": "980511a64fe61f33726a280255293b14ce285928597613beba329d53b01e65d5",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "simulation/scene_validation.py",
+      "destination": "src/frankenbot/simulation/scene_validation.py",
+      "source_sha256": "33b767535430b2a389816cfe62a37dc98ecdaf607f9151ab019a8e06b7955b24",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "simulation/disturbances.py",
+      "destination": "src/frankenbot/simulation/disturbances.py",
+      "source_sha256": "c1ea0c3fc47ebeba8c6d7de7b491fcbe1ac858cbe7793d97cfb8546944201ad5",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "simulation/dashboard.py",
+      "destination": "src/frankenbot/simulation/dashboard.py",
+      "source_sha256": "ed2ee7355d57404239adf8679dd6fb67a4a1147c9eb26dd019e032a5f41c3079",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "simulation/presentation.html",
+      "destination": "src/frankenbot/simulation/presentation.html",
+      "source_sha256": "47c67a36474f8ad42aea3c1735802162a5a2ceca1c0c19639870bcb68ad4ec6d",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "simulation/planner_dashboard.html",
+      "destination": "src/frankenbot/simulation/planner_dashboard.html",
+      "source_sha256": "9dfc7f162e3b9951ed5395d697b9d14bb0f1c2f4410074ace7a07cbfa3721585",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "simulation/dashboard.html",
+      "destination": "src/frankenbot/simulation/dashboard.html",
+      "source_sha256": "208d973746756753c79a6e00bef8c4740deca1f5d6cd85ce36cd77e54023925c",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "experiments/scenarios.py",
+      "destination": "src/frankenbot/experiments/scenarios.py",
+      "source_sha256": "afb16eb2531e8082f9e85834d20bae943ddd6a26e9dfdb7d9f3061e6c5c26e03",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "experiments/metrics.py",
+      "destination": "src/frankenbot/experiments/metrics.py",
+      "source_sha256": "9601ab42e914bec97650b8fa2413af8dbcd70c02473e5522b15eafccd1ef6be6",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    },
+    {
+      "source": "assets/lab/registry.json",
+      "destination": "src/frankenbot/assets/lab/registry.json",
+      "source_sha256": "ce328a5f2eeaefd26b3a7051a46ee3fdeaa35b01354b8e62efa2f8eb09da4f2d",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/LICENSES.md",
+      "destination": "src/frankenbot/assets/lab/LICENSES.md",
+      "source_sha256": "7336e7497dfa8b81a1cba310b335c2f4070acd2921c1fa3064c267a7aeee0ae2",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/generated/fragile_label.png",
+      "destination": "src/frankenbot/assets/lab/generated/fragile_label.png",
+      "source_sha256": "3c2688e59a3492772280d87720718b8a2388a9bc9ff52ee6507e2970708ba5ed",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/floor_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/floor_diff.png",
+      "source_sha256": "c2ebd3250ec3ce29574bda8cf65b0b0a9f223e4f5cb7d50c5d246bc11a57a87f",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/cardboard_box_01_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/cardboard_box_01_diff.png",
+      "source_sha256": "9411413b0df464c574fcf8e28c3aff8d7e3603e0988d1a236a6b8c115b9b3e87",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/power_box_01_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/power_box_01_diff.png",
+      "source_sha256": "4d6b217f83bc83df26ea9debed210fff55ae3352bd6b56410620e26d066afe61",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/utility_box_02_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/utility_box_02_diff.png",
+      "source_sha256": "f8546b90724b6e407b65a9b5a7e76069edc1e03bf2a8218ec7cd4dd0331a6da5",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/wall_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/wall_diff.png",
+      "source_sha256": "fceb53a62294034a6e7a59740fe99bbb2b852f38e1539257a955bdbc653d6b48",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/metal_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/metal_diff.png",
+      "source_sha256": "3d4be861d4b8f2ba05173453d2f1f0592847569fce913f4663dbc593cc152cf2",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/metal_toolbox_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/metal_toolbox_diff.png",
+      "source_sha256": "f67ad82d17eef863d45dbc216eef8c42742a26d8ec28a760e5e8f84ebefb1ab4",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/plastic_crate_02_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/plastic_crate_02_diff.png",
+      "source_sha256": "ea9384033c9b54e8c3be34859b48e4e10fb245d2eaea4f345b44308a6849a5a2",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/steel_frame_shelves_01_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/steel_frame_shelves_01_diff.png",
+      "source_sha256": "09de12ab2f0078ba7484819d6910ab89796ca57fe1bc189a7b6b0c2e9d25dcd3",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/textures/metal_office_desk_diff.png",
+      "destination": "src/frankenbot/assets/lab/textures/metal_office_desk_diff.png",
+      "source_sha256": "3e703e21151243883601d48a268b67020a43fe7a28ecb8d300bbcf6fd6f91d77",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/meshes/plastic_crate_02.obj",
+      "destination": "src/frankenbot/assets/lab/meshes/plastic_crate_02.obj",
+      "source_sha256": "20c536741f8924485008e856aba643658572af969e2c8fa6fa6415e69536a929",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/meshes/steel_frame_shelves_01.obj",
+      "destination": "src/frankenbot/assets/lab/meshes/steel_frame_shelves_01.obj",
+      "source_sha256": "f9269b915b28a6337408485d64541c70d5d9d35924496eda98be8e8f3f7b7daa",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/meshes/metal_office_desk.obj",
+      "destination": "src/frankenbot/assets/lab/meshes/metal_office_desk.obj",
+      "source_sha256": "c83d0ac0cf17c750b6aebc461d77d969f5fe182f7ef770a1c247fe462a269fc6",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/meshes/cardboard_box_01.obj",
+      "destination": "src/frankenbot/assets/lab/meshes/cardboard_box_01.obj",
+      "source_sha256": "d1f1dd594c62f91fee64cb457bfb7b97a5cbee9d6efc5b9327ea6e130a1b63dc",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/meshes/metal_toolbox.obj",
+      "destination": "src/frankenbot/assets/lab/meshes/metal_toolbox.obj",
+      "source_sha256": "584d1c09f0c9a5be2e4aa024f11d9b0d02064e79695085e7f9d05127b4dea328",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/meshes/power_box_01.obj",
+      "destination": "src/frankenbot/assets/lab/meshes/power_box_01.obj",
+      "source_sha256": "a978f292e646e5c140682155ced84f14fd27280b8e16d2c050805144b3c71bc0",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "assets/lab/meshes/utility_box_02.obj",
+      "destination": "src/frankenbot/assets/lab/meshes/utility_box_02.obj",
+      "source_sha256": "0c0867e5193bd16e8b3d135fbeec31a1b1f4b045d8ceda6869022be633ecebc8",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": false
+    },
+    {
+      "source": "tests/test_p1_observation_and_plan.py",
+      "destination": "tests/check_planning_contracts.py",
+      "source_sha256": "fce3d8f7705b7c0a44ccbc24ace2c4b7ee8ff49e139c0e2eec8e50f73a1c6698",
+      "origin": "user-local-addition; absent from upstream f085137",
+      "import_adjustment": true
+    }
+  ]
+}

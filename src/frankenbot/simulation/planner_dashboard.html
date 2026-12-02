@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>mxbot task planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dashboard-token" content="__TOKEN__">
+<style>
+  :root { --bg:#0f1419; --panel:#171d25; --line:#2a3340; --text:#d7dde6; --dim:#7d8a9b;
+          --blue:#4c9aff; --green:#3ecf8e; --red:#ff6b6b; --amber:#f5b942; --violet:#a78bfa; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:14px/1.45 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:10px 18px;
+           background:var(--panel); border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0; }
+  .pill { padding:2px 10px; border-radius:999px; border:1px solid var(--line); color:var(--dim); font-size:12px; }
+  .pill.live { color:var(--green); border-color:var(--green); }
+  .pill.off  { color:var(--amber); border-color:var(--amber); }
+  .pill.mode-PLANNING, .pill.mode-RECOVERING { color:#fff; border-color:var(--violet); background:#2e2552; }
+  .pill.mode-EXECUTING { color:#fff; border-color:var(--blue); background:#1c3558; }
+  .pill.mode-WAITING { color:#111; border-color:var(--amber); background:var(--amber); }
+  .pill.mode-COMPLETE { color:var(--green); border-color:var(--green); }
+  main { display:grid; grid-template-columns: minmax(440px, 1.15fr) minmax(380px, 1fr); gap:14px; padding:14px 18px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:14px; }
+  section h2 { margin:0 0 10px; font-size:13px; color:var(--dim); font-weight:600; letter-spacing:.04em; }
+  .muted { color:var(--dim); }
+  .instr { font-size:15px; margin-bottom:4px; }
+  .reply { color:var(--violet); font-size:13px; }
+  form { display:flex; gap:8px; margin-top:10px; }
+  input[type=text] { flex:1; background:#10151b; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 10px; font:inherit; }
+  button { background:#1c3558; color:#fff; border:1px solid var(--blue); border-radius:6px; padding:6px 14px; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  #askbox { border:1px solid var(--amber); background:#2b2412; border-radius:8px; padding:8px 12px; margin-top:10px; }
+  #askbox .q { color:var(--amber); font-weight:600; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:4px 6px; border-bottom:1px solid #202833; vertical-align:top; }
+  th { color:var(--dim); font-weight:500; }
+  .st { display:inline-block; padding:0 7px; border-radius:5px; font-size:11px; }
+  .st-pending { background:#2a3340; color:var(--dim); }
+  .st-running { background:#1c3558; color:#9cc7ff; }
+  .st-done { background:#1f3a2d; color:var(--green); }
+  .st-failed { background:#4a1f26; color:var(--red); }
+  .st-skipped, .st-cancelled { background:#3a3320; color:var(--amber); }
+  tr.cur td { background:#1a2a40; }
+  .log { max-height:250px; overflow:auto; }
+  .item { padding:5px 0; border-bottom:1px solid #202833; font-size:13px; }
+  .item .t { color:var(--dim); font-variant-numeric: tabular-nums; margin-right:6px; }
+  .item .why { color:var(--dim); display:block; font-size:12px; }
+  .tag { display:inline-block; padding:0 7px; border-radius:5px; font-size:11px; margin-right:6px; }
+  .tag.llm { background:#2e2552; color:var(--violet); }
+  .tag.rule { background:#243041; color:var(--blue); }
+  .tag.fallback { background:#4a3a1a; color:var(--amber); }
+  .ev-fail, .ev-ask { color:var(--red); } .ev-done { color:var(--green); } .ev-decision { color:var(--violet); }
+  .ev-operator { color:var(--amber); } .ev-skill { color:var(--text); }
+  .kv { display:grid; grid-template-columns: 120px 1fr; gap:3px 10px; font-size:13px; }
+  .kv div:nth-child(odd) { color:var(--dim); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  #banner { padding:14px; color:var(--dim); }
+  .bad { color:var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <h1>mxbot · 高层规划 Agent</h1>
+  <span id="live" class="pill off">等待仿真…</span>
+  <span id="mode" class="pill"></span>
+  <span id="planner" class="pill"></span>
+  <span id="simt" class="pill"></span>
+  <span id="stats" class="muted"></span>
+</header>
+<div id="banner" hidden></div>
+<main id="main">
+  <div>
+    <section>
+      <h2>当前任务</h2>
+      <div class="instr" id="instr"></div>
+      <div class="reply" id="reply"></div>
+      <div id="askbox" hidden><div class="q" id="question"></div><div class="muted">在下面输入框里回答。</div></div>
+      <form id="form" autocomplete="off">
+        <input type="text" id="msg" maxlength="400" placeholder="输入新指令，或回答机器人的问题（回车发送）">
+        <button type="submit" id="send">发送</button>
+      </form>
+      <div class="muted" id="sendstate" style="margin-top:4px"></div>
+      <div class="muted" id="cur" style="margin-top:6px"></div>
+      <div id="verif" style="margin-top:6px"></div>
+      <details style="margin-top:6px"><summary class="muted">模型原文（未验证，仅调试）</summary><div class="muted" id="modelreply"></div></details>
+    </section>
+    <section>
+      <h2>新证据 → 负责层级 → 所选处理 → 实际结果</h2>
+      <table><thead><tr><th>t</th><th>新证据</th><th>层级</th><th>处理</th><th>结果</th></tr></thead>
+      <tbody id="evid"></tbody></table>
+    </section>
+    <section>
+      <h2>子任务队列（依赖关系 · 状态）</h2>
+      <table><thead><tr><th>id</th><th>技能</th><th>依赖</th><th>状态</th><th>备注</th></tr></thead>
+      <tbody id="steps"></tbody></table>
+      <div class="muted" id="steps_empty" hidden>还没有计划</div>
+    </section>
+    <section>
+      <h2>最近的技能执行反馈（Skill-Level Agent → High-Level Agent）</h2>
+      <div class="log" id="reports"></div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>高层 Agent 的决策</h2>
+      <div class="log" id="decisions"></div>
+      <div class="muted" id="pending" style="margin-top:6px"></div>
+    </section>
+    <section>
+      <h2>感知模式与目标（机器人已知状态，不是仿真真值）</h2>
+      <div id="pmode"></div>
+      <div id="ppause" class="why"></div>
+      <div class="muted">时间定义：仿真 t = MuJoCo 仿真时间；API = 模型请求的墙钟耗时；等待模型时仿真按墙钟实时推进。录像若加速会另行标注，1× 仿真时间不等于墙钟实录。</div>
+      <div class="muted" id="passump"></div>
+      <div id="goals" style="margin-top:4px"></div>
+      <div id="compo" class="muted" style="margin-top:4px"></div>
+      <table style="margin-top:4px"><thead><tr><th>track</th><th>类别/颜色</th><th>可见性</th><th>定位</th><th>最后看到</th><th>来源</th></tr></thead>
+      <tbody id="tracks"></tbody></table>
+    </section>
+    <section>
+      <h2>本次实际发送给 VLM 的图像（机器人相机，不是展示画面）</h2>
+      <div class="muted" id="vstatus"></div>
+      <div id="vframes" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"></div>
+      <div class="log" id="vobs" style="margin-top:4px"></div>
+    </section>
+    <section>
+      <h2>事件日志</h2>
+      <div class="log" id="events"></div>
+    </section>
+    <section>
+      <h2>Agent 看到的物体（感知，不是仿真真值）</h2>
+      <table><thead><tr><th>物体</th><th>位置</th><th>状态</th><th>可达</th></tr></thead>
+      <tbody id="objs"></tbody></table>
+    </section>
+    <section id="scen" hidden>
+      <h2>场景扰动（脚本）</h2>
+      <div class="log" id="scenev"></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+const COLORS = { red:"#ff6b6b", green:"#3ecf8e", blue:"#4c9aff" };
+const MODE_ZH = { IDLE:"空闲", PLANNING:"规划中（等 LLM）", EXECUTING:"执行中", RECOVERING:"异常处理中（等 LLM）",
+                  WAITING:"等待操作员", COMPLETE:"已完成" };
+const ST_ZH = { pending:"待执行", running:"执行中", done:"完成", failed:"失败", skipped:"跳过", cancelled:"取消" };
+
+function renderHeader(s, a) {
+  $("live").textContent = s.live ? "实时" : "已结束 / 无实时数据";
+  $("live").className = "pill " + (s.live ? "live" : "off");
+  $("mode").textContent = MODE_ZH[a.mode] || a.mode;
+  $("mode").className = "pill mode-" + a.mode;
+  $("planner").textContent = "规划器：" + (a.planner === "llm" ? "云端 LLM" : "规则（对照组）");
+  $("simt").textContent = "仿真时间 " + (a.sim_time ?? 0).toFixed(1) + "s";
+  const st = a.stats || {};
+  $("stats").textContent = "LLM 调用 " + (st.llm_calls ?? 0) + " · 局部恢复 " + (st.local_recoveries ?? 0) +
+    " · 上报高层 " + (st.escalations ?? 0) + " · 回退 " + (st.fallbacks ?? 0) + " · 答案被驳回 " + (st.rejected_answers ?? 0) +
+    " · 派发前拦截 " + (st.guard_blocks ?? 0) + " · 过期回复丢弃 " + (st.stale_dropped ?? 0);
+}
+
+function renderVerification(a) {
+  $("cur").textContent = "当前目标: " + (a.current_goal || "—") + " · 当前技能: " + (a.current_skill || "—") +
+    (a.times ? " · 仿真 " + a.times.sim_s + "s，其中等待规划 " + a.times.sim_s_waiting_for_planner + "s；API 累计 " + a.times.api_s_total + "s（墙钟，与仿真时间重叠）" : "");
+  const box = $("verif"); clear(box);
+  const v = a.verification;
+  if (v) {
+    box.appendChild(el("div", v.status === "goals_verified" || v.status === "already_satisfied" ? "ev-done" : "ev-fail", "核验结果: " + v.status));
+    (v.goals || []).forEach(g => box.appendChild(el("div", "why", g.object_id + ": " + (g.in_own_bin_now ? "在对应桶中" : "不在对应桶中"))));
+    (v.constraints || []).forEach(c => box.appendChild(el("div", "why", c.constraint + ": " + c.status + " （依据: " + c.basis + "）")));
+  } else if (a.task_spec) {
+    box.appendChild(el("div", "why", "任务规格: 目标 " + (a.task_spec.goals || []).join(", ") + (a.task_spec.no_push_marker ? " · 禁推标识: " + a.task_spec.no_push_marker : "")));
+  }
+  $("modelreply").textContent = a.model_reply_unverified || "（无）";
+}
+
+function renderEvidence(a) {
+  const body = $("evid"); clear(body);
+  (a.evidence || []).slice().reverse().forEach(e => {
+    const tr = el("tr");
+    tr.appendChild(el("td", "muted", e.t.toFixed(1)));
+    tr.appendChild(el("td", "", e.evidence));
+    tr.appendChild(el("td", "", e.layer));
+    tr.appendChild(el("td", "", e.handling + (e.steps && e.steps.length ? " → " + e.steps.join(", ") : "")));
+    tr.appendChild(el("td", "muted", e.result || ""));
+    body.appendChild(tr);
+  });
+}
+
+let lastFrameKey = "";
+function renderVision(a) {
+  const v = a.vision || {};
+  $("vstatus").textContent = "视觉: " + (v.mode || "off") + " · 状态: " + (v.status || "—") + (v.error ? " · 错误: " + v.error : "") +
+    " · 已发送图像 " + ((a.stats || {}).images_sent ?? 0);
+  const frames = v.frames || [];
+  const key = frames.map(f => f.frame_id).join(",");
+  if (key !== lastFrameKey) {
+    lastFrameKey = key;
+    const box = $("vframes"); clear(box);
+    frames.forEach((f, i) => {
+      const fig = el("div");
+      const img = document.createElement("img");
+      img.src = "/frame/" + i + "?f=" + encodeURIComponent(f.frame_id);
+      img.style.maxWidth = i === 0 ? "320px" : "200px"; img.style.border = "1px solid #444";
+      fig.appendChild(img);
+      fig.appendChild(el("div", "muted", f.frame_id + " · " + f.camera.split(" px[")[0] + " · 仿真 t=" + f.sim_time + "s · " + f.size.join("x")));
+      box.appendChild(fig);
+    });
+  }
+  const o = $("vobs"); clear(o);
+  const obs = v.observation;
+  if (obs) (obs.objects || []).forEach(x => o.appendChild(el("div", "item", obs.frame_id + " · " + x.object_id + ": 警示标识 " + x.warning_marker + (x.evidence ? " （" + x.evidence + "）" : ""))));
+  if (obs && obs.uncertain) o.appendChild(el("div", "why", "不确定: " + obs.uncertain));
+}
+
+function renderPerception(a) {
+  const p = a.perception || {};
+  $("pmode").textContent = "感知模式: " + (p.mode || "?") + (p.mode === "ideal-local" ? "（仿真辅助的局部感知，不是 RGB-D 定位）" : "（全局真值，诊断用）")
+    + " · 当前高层调用原因: " + (a.last_request_reason || "—");
+  const pz = a.pause;
+  const PZ = {observed_motion_risk: "局部观测到运动风险，暂停", awaiting_fresh_stability_evidence: "等待新鲜的静止证据",
+    path_monitor_wait_settle: "路径上的障碍仍在动，等待", path_blocked: "路径被挡（局部诊断）", local_rediagnosis: "局部恢复：重新诊断/规划",
+    route_planning: "规划路线", waiting_for_planner: "等待高层模型回复", waiting_for_operator: "等待操作员"};
+  const dec = (a.decisions || []).slice(-1)[0];
+  $("ppause").textContent = "暂停原因: " + (pz ? ((PZ[pz.reason] || pz.reason) + " [" + (pz.layer === "skill" ? "技能层" : "执行层") + "]"
+      + (pz.objects && pz.objects.length ? " · 对象 " + pz.objects.join(",") : "") + (pz.request_id ? " · 请求 #" + pz.request_id + " (" + pz.call + ")" : "")
+      + (pz.action ? " · " + pz.action : "") + " · 自 t=" + pz.t_start + "s") : "—（在执行）")
+    + " · 高层最近决定: " + (dec ? (dec.call + "→" + (dec.decision || "?") + (dec.reason ? "：" + dec.reason.slice(0, 60) : "") + " (API " + dec.latency_s + "s)") : "—")
+    + " · 最近 VLM 输入: " + (((a.vision || {}).frames || [])[0] ? (a.vision.frames[0].frame_id + " @ 仿真 " + a.vision.frames[0].sim_time + "s") : "—");
+  $("passump").textContent = p.mode === "ideal-local" ? ["camera: " + p.camera, "near-field: " + p.near_field, "identity: " + p.identity_source,
+    "unknown space: " + p.unknown_space].join(" | ") : (p.external_objects || "");
+  const g = $("goals"); clear(g);
+  const goals = a.goals;
+  if (goals) {
+    (goals.bound || []).forEach(x => g.appendChild(el("div", "item", "目标 " + x + "（已绑定）")));
+    (goals.semantic || []).forEach(x => g.appendChild(el("div", "item", x.goal_id + ": " + x.color + " ball" + (x.zone ? " @" + x.zone : "") +
+      " → " + (x.bound ? "已绑定 " + x.bound : "未绑定（尚未观察到）"))));
+  }
+  const s = a.search;
+  if (s) g.appendChild(el("div", "why", "扫描 " + s.scans_used + "/" + s.scan_budget + (s.scans || []).map(x => " · " + (x.region || x.at) + ":" + x.result).join("")));
+  const c = a.composite;
+  $("compo").textContent = c ? ("复合行为 " + c.step + " collect_object(" + c.object_id + ") 第 " + c.attempt + " 次 · 子技能: " + (c.child || "—")) : "复合行为: —";
+  const body = $("tracks"); clear(body);
+  (a.tracks || []).forEach(t => {
+    const tr = el("tr");
+    tr.appendChild(el("td", "", t.track_id));
+    tr.appendChild(el("td", "", t.category + (t.color ? " " + t.color : "")));
+    tr.appendChild(el("td", t.visibility === "visible" ? "" : "muted", t.visibility === "visible" ? "当前可见" : "不在视野"));
+    tr.appendChild(el("td", t.loc_status === "ok" ? "" : "bad", t.loc_status + (t.location !== "floor" ? " / " + t.location : "")));
+    tr.appendChild(el("td", "muted", t.last_seen_s_ago + "s 前 @ " + t.xy.join(", ")));
+    tr.appendChild(el("td", "muted", t.observation_source + " · " + t.last_frame
+      + (t.category === "crate" ? " · " + t.support + "/" + t.motion + "/" + t.pose_class + (t.pushable ? " 可推" : " 不可推") : "")));
+    body.appendChild(tr);
+  });
+}
+
+function renderTask(a) {
+  $("instr").textContent = a.instruction ? ("指令：" + a.instruction.split("\n")[0]) : "还没有指令，请在下面输入";
+  $("reply").textContent = a.reply ? ("机器人（执行器核验后的状态）：" + a.reply) : "";
+  const ask = $("askbox");
+  ask.hidden = !a.question;
+  $("question").textContent = a.question ? ("机器人问：" + a.question) : "";
+}
+
+function renderSteps(a) {
+  const body = $("steps"); clear(body);
+  const steps = (a.plan && a.plan.steps) || [];
+  $("steps_empty").hidden = steps.length > 0;
+  steps.forEach(s => {
+    const tr = el("tr", s.id === a.running ? "cur" : "");
+    tr.appendChild(el("td", "", s.id));
+    const args = Object.values(s.args || {}).join(", ");
+    tr.appendChild(el("td", "", s.skill + "(" + args + ")"));
+    tr.appendChild(el("td", "muted", (s.depends_on || []).join(", ") || "—"));
+    const td = el("td"); td.appendChild(el("span", "st st-" + s.status, ST_ZH[s.status] || s.status)); tr.appendChild(td);
+    tr.appendChild(el("td", "muted", s.note || s.why || ""));
+    body.appendChild(tr);
+  });
+}
+
+function renderReports(a) {
+  const box = $("reports"); clear(box);
+  (a.reports || []).slice().reverse().forEach(r => {
+    const it = el("div", "item");
+    const head = el("div", r.status === "succeeded" ? "ev-done" : "ev-fail", r.call + " → " + r.status);
+    it.appendChild(head);
+    if (r.failure_reason) it.appendChild(el("span", "why bad", "failure_reason: " + r.failure_reason));
+    if (r.unmet_preconditions) it.appendChild(el("span", "why", "未满足前置条件: " + r.unmet_preconditions.map(p => p.name + (p.detail ? " (" + p.detail + ")" : "")).join("; ")));
+    if (r.observed_outcome && Object.keys(r.observed_outcome).length)
+      it.appendChild(el("span", "why", "observed_outcome: " + JSON.stringify(r.observed_outcome)));
+    if (r.local_recoveries) it.appendChild(el("span", "why", "局部恢复: " + r.local_recoveries.join(" | ")));
+    box.appendChild(it);
+  });
+  if (!box.firstChild) box.appendChild(el("span", "muted", "暂无"));
+}
+
+function renderDecisions(a) {
+  const box = $("decisions"); clear(box);
+  (a.decisions || []).slice().reverse().forEach(d => {
+    const it = el("div", "item");
+    const src = d.source === "llm" ? "llm" : (d.source === "rule" ? "rule" : "fallback");
+    const line = el("div");
+    line.appendChild(el("span", "t", d.t.toFixed(1) + "s"));
+    line.appendChild(el("span", "tag " + src, d.source));
+    line.appendChild(document.createTextNode(d.call + (d.event ? "(" + d.event + ")" : "") + " → " + (d.decision || "失败")));
+    it.appendChild(line);
+    const meta = [];
+    if (d.latency_s) meta.push("延迟 " + d.latency_s + "s");
+    if (d.attempts > 1) meta.push("被驳回重试 " + (d.attempts - 1) + " 次");
+    if (d.error) meta.push("错误: " + d.error);
+    if (d.reason) it.appendChild(el("span", "why", d.reason));
+    if (meta.length) it.appendChild(el("span", "why", meta.join(" · ")));
+    box.appendChild(it);
+  });
+  if (!box.firstChild) box.appendChild(el("span", "muted", "暂无"));
+  const p = a.pending_llm || [];
+  $("pending").textContent = p.length ? ("等待 LLM：" + p.map(r => r.kind + " " + r.age_s + "s").join(", ")) : "";
+}
+
+function renderEvents(a) {
+  const box = $("events"); clear(box);
+  (a.events || []).slice().reverse().forEach(e => {
+    const it = el("div", "item ev-" + e.kind);
+    it.appendChild(el("span", "t", e.t.toFixed(1) + "s"));
+    it.appendChild(document.createTextNode(e.text));
+    box.appendChild(it);
+  });
+}
+
+function renderObjects(a) {
+  const body = $("objs"); clear(body);
+  (a.objects || []).forEach(o => {
+    const tr = el("tr");
+    const td = el("td"); const dot = el("span", "dot"); dot.style.background = COLORS[o.color] || "#888";
+    td.appendChild(dot); td.appendChild(document.createTextNode(o.id)); tr.appendChild(td);
+    tr.appendChild(el("td", "muted", o.xy ? o.xy[0].toFixed(2) + ", " + o.xy[1].toFixed(2) : "—"));
+    tr.appendChild(el("td", "", o.location));
+    tr.appendChild(el("td", o.reachable === false ? "bad" : "", o.location === "floor" ? (o.reachable ? "是" : "否") : "—"));
+    body.appendChild(tr);
+  });
+}
+
+function renderScenario(s) {
+  const sc = s.scenario;
+  $("scen").hidden = !sc;
+  if (!sc) return;
+  const box = $("scenev"); clear(box);
+  box.appendChild(el("div", "item", sc.title));
+  (sc.events || []).forEach(e => { const it = el("div", "item"); it.appendChild(el("span", "t", e.t.toFixed(1) + "s")); it.appendChild(document.createTextNode(e.event + ": " + e.note)); box.appendChild(it); });
+}
+
+function show(banner) {
+  $("banner").hidden = !banner; $("main").hidden = !!banner;
+  if (banner) $("banner").textContent = banner;
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/state", { cache: "no-store" });
+    const s = await r.json();
+    if (!s.ready) { show("还没有数据：仿真启动自主运行后这里会显示。"); return; }
+    if (!s.agent || s.agent.kind !== "planner") { window.location.replace("/"); return; }
+    show(null);
+    const a = s.agent;
+    renderHeader(s, a); renderTask(a); renderSteps(a); renderReports(a);
+    renderDecisions(a); renderEvents(a); renderObjects(a); renderScenario(s);
+    renderVerification(a); renderEvidence(a); renderVision(a); renderPerception(a);
+  } catch (e) {
+    $("live").textContent = "连接中断"; $("live").className = "pill off";
+  }
+}
+
+async function send(ev) {
+  ev.preventDefault();
+  const text = $("msg").value.trim();
+  if (!text) return;
+  $("send").disabled = true;
+  try {
+    const token = document.querySelector('meta[name="dashboard-token"]').content;
+    const r = await fetch("/message", { method:"POST", cache:"no-store",
+      headers: { "Content-Type":"application/json", "X-Dashboard-Token": token },
+      body: JSON.stringify({ text }) });
+    const j = await r.json();
+    $("sendstate").textContent = j.ok ? "已发送" : ("未发送：" + (j.error || r.status));
+    if (j.ok) $("msg").value = "";
+  } catch (e) {
+    $("sendstate").textContent = "未发送：连接失败";
+  }
+  $("send").disabled = false;
+  tick();
+}
+$("form").addEventListener("submit", send);
+tick(); setInterval(tick, 500);
+</script>
+</body>
+</html>
