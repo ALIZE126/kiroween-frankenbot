@@ -3,8 +3,8 @@
 Deadline: 2026-12-05 06:00 (UTC+8). Devpost: Project overview → Project details → Additional info → **Submit**. Saving a draft is not submitting.
 
 ## Requirements
-1. **Public GitHub repo:** source, assets, run instructions, MIT licence and `.kiro/` at root. Ready to publish.
-2. **Test entry:** GitHub Release wheel plus the testing instructions below. No 127.0.0.1 links.
+1. **Public GitHub repo:** https://github.com/ALIZE126/kiroween-frankenbot (MIT, `.kiro/` at root). Done.
+2. **Test entry:** https://github.com/ALIZE126/kiroween-frankenbot/releases/tag/v0.1.0 plus the testing instructions below. No 127.0.0.1 links.
 3. **Video:** YouTube, **Public**, under 3 minutes, showing a real run.
 4. **Project details:** below.
 5. **Kiro usage:** below.
@@ -18,7 +18,7 @@ Deadline: 2026-12-05 06:00 (UTC+8). Devpost: Project overview → Project detail
 - **Elevator pitch:** Watch a robot see, plan and recover: a live VLM, hierarchical agents and MuJoCo physics stitched into one lab where every decision and its physical result are visible.
 - **Category:** Frankenstein
 - **Built with:** python, mujoco, numpy, javascript, qwen3-vl, siliconflow, amazon-bedrock, kiro
-- **Links:** GitHub `<url>`, Release `<url>`, YouTube `<url>`
+- **Links:** GitHub https://github.com/ALIZE126/kiroween-frankenbot · Release https://github.com/ALIZE126/kiroween-frankenbot/releases/tag/v0.1.0 · YouTube `<url>`
 
 ## Project details
 
@@ -63,7 +63,7 @@ Perception is simulation-assisted: object poses come from the simulator, and the
 
 ## Testing instructions (judge-only field)
 > ```
-> pip install <Release wheel URL>
+> pip install https://github.com/ALIZE126/kiroween-frankenbot/releases/download/v0.1.0/kiroween_frankenbot-0.1.0-py3-none-any.whl
 > frankenbot verify          # offline physics check, no key needed (rule backend)
 > cp config/services.example.ini config/services.ini
 > export SILICONFLOW_API_KEY=<judge key>
