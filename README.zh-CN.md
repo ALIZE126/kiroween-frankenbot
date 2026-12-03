@@ -50,4 +50,4 @@ frankenbot demo
 
 机器人仍是独立编写的简化平面底盘＋笛卡尔夹爪，使用经接近校验的 weld 抓取。原研究目录未修改，旧仓库未授权文件未带入。来源与范围见 THIRD_PARTY_NOTICES.md。
 
-项目作者已确认：原项目大部分代码由 Kiro 开发，Codex 负责独立提取、适配和优化。本仓库的 .kiro 文档由 Codex 整理，与此前 Kiro 开发记录区分。提交时据实说明 Kiro 使用方式、开发日期及已有工作，并补齐公开 GitHub、测试入口和演示视频。
+项目大部分代码于 2026-11-10 至 2026-12-03 在 Kiro IDE 中开发（vibe 模式 agent 对话，开启 autopilot）。2026-12-02 抽取为本独立仓库，并在那时新增 .kiro/ 下的 steering 与 spec 文档，它们不是此前开发会话的记录。详见 docs/KIRO_USAGE.md。

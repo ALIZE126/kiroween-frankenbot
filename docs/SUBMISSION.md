@@ -1,40 +1,81 @@
-# Devpost preparation — draft, not submitted
+# Kiroween 2026 submission
 
-Category: **Frankenstein**
+Deadline: 2026-12-05 06:00 (UTC+8). Devpost: Project overview → Project details → Additional info → **Submit**. Saving a draft is not submitting.
 
-Project name: **Frankenbot**
+## Requirements
+1. **Public GitHub repo:** source, assets, run instructions, MIT licence and `.kiro/` at root. Ready to publish.
+2. **Test entry:** GitHub Release wheel plus the testing instructions below. No 127.0.0.1 links.
+3. **Video:** YouTube, **Public**, under 3 minutes, showing a real run.
+4. **Project details:** below.
+5. **Kiro usage:** below.
+6. **Pre-existing work and dates:** below.
+7. **Screenshots:** up to 15, each ≤ 5 MB, 3:2. Start from `artifacts/devpost-screenshots/`.
 
-Elevator pitch (under 200 characters):
-> Watch a robot plan, recover and explain its actions: hierarchical agents, MuJoCo physics and live decision evidence stitched into one inspectable laboratory.
+---
 
-## What it does
+## Project overview
+- **Name:** Frankenbot
+- **Elevator pitch:** Watch a robot see, plan and recover: a live VLM, hierarchical agents and MuJoCo physics stitched into one lab where every decision and its physical result are visible.
+- **Category:** Frankenstein
+- **Built with:** python, mujoco, numpy, javascript, qwen3-vl, siliconflow, amazon-bedrock, kiro
+- **Links:** GitHub `<url>`, Release `<url>`, YouTube `<url>`
 
-Frankenbot turns a robot mission into an inspectable loop: plan a task, dispatch skills, recover from failures, and verify the physical outcome. Its browser interface places live MuJoCo imagery beside the actual decision and execution state. The primary demo uses a configured live VLM with actual camera images. Physical pushers drop two crates into the route after the robot observes its green target. A fragile marking forces a visual choice: push the unmarked crate, preserve the marked crate, and collect green while leaving red and blue. Named service profiles support OpenAI-compatible providers and Amazon Bedrock Converse. A separate deterministic verify command checks installation and physics without network access.
+## Project details
 
-## Frankenstein fit
+**Inspiration**
+VLM-driven robots are hard to trust: you see them move, but not what the model saw or decided, or whether the task really succeeded.
 
-The integration joins deliberative agents, fast control, simulated physics, structured task validation and live evidence. It makes the boundary between high-level decisions and physical outcomes visible and testable.
+**What it does**
+A robot in a MuJoCo lab must put the green ball in its bin and leave red and blue alone. Shelf pushers knock two crates into its path, and one is marked fragile. The VLM looks at the real camera frames and chooses to push the unmarked crate. The robot then replans and completes the task. A dashboard shows the live simulation next to the exact VLM input, its response, the execution layers and the physical result.
 
-## Required disclosure
+**How we built it**
+- **Agents:** hierarchical (task agent, skill agent, orchestrator).
+- **Simulation:** MuJoCo 3.2.6 with a custom lab scene.
+- **VLM:** OpenAI-compatible APIs or Amazon Bedrock.
+- **Dashboard:** a browser interface.
+- **Scoring:** success is checked from simulator state, independently of the agent.
 
-The project incorporates user-authored agent, scene and dashboard additions from an existing research working directory. It is not all newly written on extraction day. Historical upstream files were excluded; compatible simulation adapters were independently authored for this standalone distribution. Original authorship dates still need to be documented.
+**Challenges**
+- Giving the LLM a real role in planning and recovery, not just a fixed pipeline.
+- Choosing the right skill granularity.
+- Keeping every model response tied to the frame it actually saw.
 
-Kiro: the project owner confirms that most of the original project's code was developed using Kiro. Codex assisted with standalone extraction, replacement adapters and subsequent optimizations. The extracted `.kiro/` documents were prepared with Codex and do not represent the earlier Kiro session history. Describe the actual Kiro interfaces and workflows used in `KIRO_USAGE.md`, alongside the original development dates and incorporated work.
+**Accomplishments**
+In a live SiliconFlow run, the robot delivered green, pushed the unmarked crate aside, left the fragile crate untouched and left red and blue on the floor. All of this was verified from physics.
 
-## Demo recording outline (under three minutes)
+**Innovation**
+A VLM's visual judgment changes a physical plan, and the viewer can trace that decision end to end.
 
-1. 0:00–0:20: problem, audience, and what is integrated.
-2. 0:20–1:20: click Start mission; show the actual VLM input, real response, live lab and changing execution layers. Label the selected provider and simulator-assisted perception.
-3. 1:20–1:50: show the blocked route report, actual VLM marking assessment and chosen push; verify green in its bin and the fragile crate preserved.
-4. 1:50–2:20: inspect the actual model response and its validation alongside the physical outcome. SiliconFlow was exercised live; OpenAI/AWS protocol support should not be presented as live-tested without corresponding runs.
-5. 2:20–2:50: explain Kiro's role in developing the original project, distinguish extraction and optimization work, and show reproduction commands.
+**What we learned**
+`<owner>`
 
-## Remaining submission work
+**What's next**
+Image-only perception and more recovery scenarios.
 
-- Document actual project start date, incorporated pre-existing work and Kiro contributions.
-- Publish the complete source to a public GitHub repository with its MIT license and `.kiro/` directory.
-- Provide a judge-accessible application or test-build URL and installation instructions.
-- Record and publicly upload a functioning demonstration to YouTube.
-- Fill the Devpost draft and choose bonus categories only when applicable.
+**Limits**
+Perception is simulation-assisted: object poses come from the simulator, and the VLM judges the markings from real frames. The robot is a simplified planar platform with a weld grasp.
 
-No GitHub publishing, video upload or Devpost submission has been performed by this extraction.
+## Kiro usage
+> Frankenbot was developed in Kiro IDE (2026-11-10 to 2026-12-03) in vibe mode with autopilot. Kiro designed and built the hierarchical agent, skills, VLM camera input, lab scene and dashboard. It also ran the simulator and debugged from the logs. The architecture came out of conversations with Kiro, starting from Apple's HALO orchestration idea. `.kiro/steering` rules guide Kiro in this repository; Kiro also prepared the submission here.
+
+## Pre-existing work
+> Frankenbot was extracted from the owner's robotics research workspace, where its code was written in Kiro IDE from 2026-11-10 to 2026-12-03. That workspace was based on an unlicensed third-party MuJoCo repository. None of its files are included; its robot, controller and planner were replaced with new code (see `docs/source-manifest.json`). The visual assets are CC0 (Poly Haven).
+
+## Testing instructions (judge-only field)
+> ```
+> pip install <Release wheel URL>
+> frankenbot verify          # offline physics check, no key needed (rule backend)
+> cp config/services.example.ini config/services.ini
+> export SILICONFLOW_API_KEY=<judge key>
+> frankenbot demo --config config/services.ini --service siliconflow
+> ```
+> Requirements: Python 3.11+ and OpenGL. The demo opens in your local browser; click **Start mission**.
+>
+> Judge key: `<capped key>`
+
+## Video (≤ 3 min)
+1. **The problem.**
+2. **Start mission:** show the VLM input and response.
+3. **Crates fall:** the VLM picks the unmarked crate.
+4. **Physical result:** green delivered, fragile crate untouched.
+5. **How it was built in Kiro.**

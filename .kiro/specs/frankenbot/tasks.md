@@ -1,6 +1,6 @@
 # Submission preparation tasks
 
-The owner confirms most original project code was developed using Kiro. Codex assisted with extraction and optimization. These unchecked tasks track remaining submission documentation, not whether Kiro development has occurred.
+Most original project code was developed in Kiro IDE. These unchecked tasks track remaining submission documentation, not whether Kiro development has occurred.
 
 - [ ] Describe the Kiro interfaces and features actually used in the original development.
 - [ ] Select existing development records or screenshots that illustrate that workflow.

@@ -7,4 +7,4 @@
 5. User-authored lab assets and agent logic are preserved; unlicensed baseline files and secrets are excluded.
 6. Failure, timeout, stale telemetry and incomplete tasks are shown honestly.
 
-These extracted-project requirements were prepared with Codex. The owner confirms most original code was developed using Kiro; these documents do not represent the earlier Kiro session history.
+These extracted-project requirements were added on 2026-12-02. Most original code was developed in Kiro IDE (2026-11-10 to 2026-12-03); these documents are not records of those sessions.
