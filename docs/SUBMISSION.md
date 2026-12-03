@@ -5,7 +5,7 @@ Deadline: 2026-12-05 06:00 (UTC+8). Devpost: Project overview → Project detail
 ## Requirements
 1. **Public GitHub repo:** https://github.com/ALIZE126/kiroween-frankenbot (MIT, `.kiro/` at root). Done.
 2. **Test entry:** https://github.com/ALIZE126/kiroween-frankenbot/releases/tag/v0.1.0 plus the testing instructions below. No 127.0.0.1 links.
-3. **Video:** YouTube, **Public**, under 3 minutes, showing a real run.
+3. **Video:** https://youtu.be/LnPbB_is_JE — published **Public** on 2026-12-03, 131.3 seconds, showing a real run with English narration and captions.
 4. **Project details:** below.
 5. **Kiro usage:** below.
 6. **Pre-existing work and dates:** below.
@@ -18,7 +18,7 @@ Deadline: 2026-12-05 06:00 (UTC+8). Devpost: Project overview → Project detail
 - **Elevator pitch:** Watch a robot see, plan and recover: a live VLM, hierarchical agents and MuJoCo physics stitched into one lab where every decision and its physical result are visible.
 - **Category:** Frankenstein
 - **Built with:** python, mujoco, numpy, javascript, qwen3-vl, siliconflow, amazon-bedrock, kiro
-- **Links:** GitHub https://github.com/ALIZE126/kiroween-frankenbot · Release https://github.com/ALIZE126/kiroween-frankenbot/releases/tag/v0.1.0 · YouTube `<url>`
+- **Links:** GitHub https://github.com/ALIZE126/kiroween-frankenbot · Release https://github.com/ALIZE126/kiroween-frankenbot/releases/tag/v0.1.0 · YouTube https://youtu.be/LnPbB_is_JE
 
 ## Project details
 
@@ -47,7 +47,7 @@ In a live SiliconFlow run, the robot delivered green, pushed the unmarked crate 
 A VLM's visual judgment changes a physical plan, and the viewer can trace that decision end to end.
 
 **What we learned**
-`<owner>`
+Kiro was intuitive to use and helped us turn ideas into a working end-to-end system quickly. It also helped us make the robot more agentic, with observation, decision-making and recovery instead of a fixed pick-and-place sequence.
 
 **What's next**
 Image-only perception and more recovery scenarios.
@@ -65,9 +65,9 @@ Perception is simulation-assisted: object poses come from the simulator, and the
 > ```
 > pip install https://github.com/ALIZE126/kiroween-frankenbot/releases/download/v0.1.0/kiroween_frankenbot-0.1.0-py3-none-any.whl
 > frankenbot verify          # offline physics check, no key needed (rule backend)
-> cp config/services.example.ini config/services.ini
+> curl -L --fail https://raw.githubusercontent.com/ALIZE126/kiroween-frankenbot/v0.1.0/config/services.example.ini -o services.ini
 > export SILICONFLOW_API_KEY=<judge key>
-> frankenbot demo --config config/services.ini --service siliconflow
+> frankenbot demo --config services.ini --service siliconflow
 > ```
 > Requirements: Python 3.11+ and OpenGL. The demo opens in your local browser; click **Start mission**.
 >
